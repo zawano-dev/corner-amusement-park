@@ -1,2 +1,4 @@
-window.OC_CONFIG = { url: "", key: "" };
-// 填入 Supabase Project URL 與 publishable / anon key。
+window.OC_CONFIG = {
+  url: "https://mpaxshcplccqpzpchnrd.supabase.co",
+  key: "sb_publishable_pLqCw9HuSl9BieIANjIbmw_YmoBq4QF"
+};
