@@ -1,4 +1,4 @@
-const CACHE='corner-park-v145-cardfix';
+const CACHE='corner-park-v146-au-fix';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./favicon.svg'])));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('corner-park-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 // 不快取登入、資料庫請求或私人資料；離線編輯不支援。
