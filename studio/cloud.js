@@ -1,14 +1,14 @@
 // Studio private cloud preview. No public reading or character archive access.
 const EMPTY=()=>({version:1,works:[],prefs:{font:'sans',size:'17',line:'1.9',bg:'cool'}});
 let client=null, ownerId=null, journalKey='', ready=false, revision=0, baseline='', cloudTime=null;
-let pending=false, sending=false, conflict=false, cloudError='', cloudTimer=null, checking=false, locked=false;
+let remoteAvailable=false, syncPromise=null, pending=false, sending=false, conflict=false, cloudError='', cloudTimer=null, checking=false, locked=false;
 const canonical=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
 const snapshot=()=>canonical(data);
 function downloadData(value,name='Corner-Studio-backup'){const blob=new Blob([typeof value==='string'?value:JSON.stringify(value,null,2)],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
 function statusCloud(){
- const msg=locked?'登入已失效，請重新登入':!ready?(cloudError||'正在確認登入與雲端資料…'):conflict?'版本衝突：本機草稿已保留，暫停同步':cloudError?'同步失敗：'+cloudError:sending?'正在同步雲端…':dirty?'正在編輯，尚未存檔':pending?'本機已儲存，等待雲端同步':revision?'雲端已同步 · v'+revision+' · '+dt(cloudTime):'雲端尚無草稿';
+ const msg=locked?'登入已失效，請重新登入':!ready?(cloudError||'正在確認登入與雲端資料…'):conflict?'版本衝突：本機草稿已保留，暫停同步':cloudError?'同步失敗：'+cloudError:sending?'正在同步雲端…':dirty?'正在編輯，尚未存檔':pending?'本機已儲存，等待雲端同步':remoteAvailable?'其他裝置已有新版，請立即同步或回到作品頁面':revision?'雲端已同步 · v'+revision+' · '+dt(cloudTime):'雲端尚無草稿';
  $('cloudState').textContent=msg;$('cloudState').classList.toggle('error',!!(cloudError||conflict||locked));
- $('syncNow').disabled=!ready||sending||checking||locked||conflict;
+ $('syncNow').disabled=!ready||sending||checking||locked||conflict;$('worksHome').disabled=!ready||locked;
  $('resolveCloud').hidden=!conflict;
  $('recoverLocal').hidden=!ready||locked;
  $('backup').disabled=!ready||locked;$('restore').disabled=!ready||locked||conflict||sending||checking;
@@ -25,28 +25,30 @@ function cloudStore(){
  if(!ready||locked)return false;
  pending=snapshot()!==baseline;
  const ok=persistJournal();showStatus();
- if(pending&&!conflict&&!locked){clearTimeout(cloudTimer);cloudTimer=setTimeout(flushCloud,700)}
+ if(pending&&!conflict&&!locked){clearTimeout(cloudTimer);cloudTimer=setTimeout(flushCloud,1000)}
  return ok;
 }
 function errorText(e){return e?.code==='42P01'||e?.code==='PGRST202'||e?.code==='PGRST205'?'尚未建立 Studio 資料表或函式，請先執行 SQL 設定檔。':e?.message||'連線中斷，請稍後重試。'}
 async function getRemote(){
- const {data:r,error}=await client.from('studio_archive').select('content,revision,updated_at').eq('owner',ownerId).maybeSingle();
+ const {data:r,error}=await bounded(client.from('studio_archive').select('content,revision,updated_at').eq('owner',ownerId).maybeSingle());
  if(error)throw error;
  if(!r)return {content:EMPTY(),revision:0,updated_at:null};
  const rev=Number(r.revision);
  if(!Number.isSafeInteger(rev)||rev<1)throw Error('雲端版本格式錯誤');
  return {...r,revision:rev,content:validate(r.content)};
 }
-function adopt(r){
+function adopt(r,keep=false){
+ const oldWork=workId,oldPart=partId,oldChapter=activeChapter,wasEditing=mode==='edit',oldHome=homeView;remoteAvailable=false;
  revision=r.revision;cloudTime=r.updated_at;data=r.content;baseline=snapshot();pending=false;dirty=false;conflict=false;cloudError='';persistJournal();
- workId=null;partId=null;clearTimeout(timer);renderList();showStatus();
+ workId=keep?oldWork:null;partId=keep?oldPart:null;homeView=keep?oldHome:true;clearTimeout(timer);renderList();if(keep&&wasEditing&&part()?.chapters.some(c=>c.id===oldChapter))openEditor(oldChapter,true);showStatus();
 }
-async function flushCloud(){
+function flushCloud(){if(syncPromise)return syncPromise;syncPromise=doFlush().finally(()=>{syncPromise=null});return syncPromise}
+async function doFlush(){
  if(!ready||locked||sending||checking||conflict||!pending)return;
  clearTimeout(cloudTimer);sending=true;cloudError='';statusCloud();
  const sent=structuredClone(data), sentStr=canonical(sent), expected=revision;
  try{
-  const {data:rows,error}=await client.rpc('studio_save',{p_expected:expected,p_content:sent});
+  const {data:rows,error}=await bounded(client.rpc('studio_save',{p_expected:expected,p_content:sent}));
   if(error)throw error;
   if(locked)return;
   if(!Array.isArray(rows)||!rows.length){
@@ -58,26 +60,38 @@ async function flushCloud(){
   }else{
    const next=Number(rows[0].revision);
    if(next!==expected+1)throw Error('未收到有效的雲端版本確認');
-   revision=next;cloudTime=rows[0].updated_at;baseline=sentStr;
+   revision=next;cloudTime=rows[0].updated_at;baseline=sentStr;remoteAvailable=false;
   }
  }catch(e){cloudError=errorText(e)}
  finally{
   sending=false;
-  pending=snapshot()!==baseline;persistJournal();showStatus();
+  if(!locked){pending=snapshot()!==baseline;persistJournal();showStatus();}
   if(pending&&!conflict&&!locked&&!cloudError){clearTimeout(cloudTimer);cloudTimer=setTimeout(flushCloud,300)}
  }
 }
-async function syncNow(){
+function bounded(p,ms=18000){let t;return Promise.race([p,new Promise((_,reject)=>{t=setTimeout(()=>reject(Error('連線逾時，請重新同步')),ms)})]).finally(()=>clearTimeout(t))}
+async function flushUntilCurrent(){
+ clearTimeout(cloudTimer);
+ if(checking){const until=Date.now()+19000;while(checking&&Date.now()<until)await new Promise(r=>setTimeout(r,100))}
+ // Await any existing request, then send the latest changed snapshot.
+ if(syncPromise)await syncPromise;
+ if(ready&&!locked&&!conflict&&pending)await flushCloud();
+ if(!pending&&!dirty&&!conflict&&!cloudError&&remoteAvailable)await syncNow(true);
+}
+async function syncNow(force=false){
  if(!ready||locked||sending||checking||conflict)return;
- if(mode==='edit'&&dirty)save(false);
- if(pending){await flushCloud();return}
+ if(mode==='edit'&&dirty&&!composing)save(false);
+ if(pending){if(force||!cloudError)await flushCloud();return}
+ if(dirty||composing||$('dialog').open||document.activeElement?.classList.contains('inline-name'))return;
  checking=true;cloudError='';statusCloud();
  try{
-  const r=await getRemote();if(locked)return;
-  if(r.revision!==revision){
-   if(dirty||pending||mode==='edit'||$('dialog').open){conflict=true;persistJournal()}
-   else adopt(r);
-  }
+  // Read just the revision first, avoiding download of the complete manuscript on every check.
+  const {data:meta,error}=await bounded(client.from('studio_archive').select('revision,updated_at').eq('owner',ownerId).maybeSingle());if(error)throw error;if(locked)return;
+  const rv=Number(meta?.revision||0);if(rv!==revision){
+   if(dirty||pending){conflict=true;persistJournal()}
+   else if(mode==='edit'&&!force&&document.activeElement===$('editor'))remoteAvailable=true;
+   else {const r=await getRemote();if(locked)return;if(dirty||pending||$('dialog').open||document.activeElement?.classList.contains('inline-name')){if(dirty||pending){conflict=true;persistJournal()}else remoteAvailable=true}else adopt(r,true)}
+  }else remoteAvailable=false;
  }catch(e){cloudError=errorText(e)}
  finally{checking=false;showStatus();if(pending&&!conflict&&!cloudError&&!locked)flushCloud()}
 }
@@ -142,7 +156,7 @@ async function bootCloud(){
  try{
   const cfg=window.OC_CONFIG||{};if(!cfg.url||!cfg.key)throw Error('找不到既有 config.js，請確認上傳位置。');
   const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-  client=createClient(cfg.url.trim(),cfg.key.trim());const {data:s,error}=await client.auth.getSession();if(error)throw error;
+  client=createClient(cfg.url.trim(),cfg.key.trim());const {data:s,error}=await bounded(client.auth.getSession());if(error)throw error;
   if(!s.session){gateCloud('請先使用原網站帳號登入。');return}
   ownerId=s.session.user.id;journalKey='corner-studio-pending:'+ownerId+':'+uid();
   client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||!session||session.user.id!==ownerId){if(ready&&mode==='edit'&&dirty)save(false);if(ready)persistJournal();gateCloud('登入已失效，未同步內容仍保留在本機。')}});
@@ -151,10 +165,11 @@ async function bootCloud(){
   if(candidates.length){$('recoveryNote').hidden=false;$('recoveryNote').textContent='發現 '+candidates.length+' 份本機草稿，可使用「本機草稿救援」下載或還原。'}
  }catch(e){cloudError=errorText(e);gateCloud(cloudError)}
 }
-$('syncNow').onclick=syncNow;$('resolveCloud').onclick=resolveDialog;$('recoverLocal').onclick=recoveryDialog;
-window.addEventListener('online',()=>{if(ready&&!conflict)syncNow()});
+$('syncNow').onclick=()=>syncNow(true);$('resolveCloud').onclick=resolveDialog;$('recoverLocal').onclick=recoveryDialog;
+window.addEventListener('online',()=>{if(ready&&!conflict)syncNow(true)});
 window.addEventListener('focus',()=>{if(ready&&!conflict&&!sending&&!checking)syncNow()});
 document.addEventListener('visibilitychange',()=>{if(!ready)return;if(document.visibilityState==='hidden'){if(mode==='edit'&&dirty)save(false);if(pending&&!conflict)flushCloud()}else if(!conflict)syncNow()});
 window.addEventListener('pagehide',()=>{if(ready&&mode==='edit'&&dirty)save(false)});
 window.addEventListener('beforeunload',e=>{if(!ready)return;if(mode==='edit'&&dirty)save(false);if(pending||sending||storageError){e.preventDefault();e.returnValue=''}});
+setInterval(()=>{if(document.visibilityState==='visible'&&ready&&!locked&&!conflict&&!dirty&&!composing&&!manualBusy)syncNow()},15000);
 statusCloud();bootCloud();
