@@ -38,9 +38,9 @@ async function getRemote(){
  return {...r,revision:rev,content:validate(r.content)};
 }
 function adopt(r,keep=false){
- const oldWork=workId,oldPart=partId,oldChapter=activeChapter,wasEditing=mode==='edit',oldHome=homeView;remoteAvailable=false;
+ const oldWork=workId,oldPart=partId,oldChapter=activeChapter,wasEditing=mode==='edit',oldHome=homeView,oldNew=newEditorId;remoteAvailable=false;
  revision=r.revision;cloudTime=r.updated_at;data=r.content;baseline=snapshot();pending=false;dirty=false;conflict=false;cloudError='';persistJournal();
- workId=keep?oldWork:null;partId=keep?oldPart:null;homeView=keep?oldHome:true;clearTimeout(timer);renderList();if(keep&&wasEditing&&part()?.chapters.some(c=>c.id===oldChapter))openEditor(oldChapter,true);showStatus();
+ workId=keep?oldWork:null;partId=keep?oldPart:null;homeView=keep?oldHome:true;clearTimeout(timer);renderList();if(keep&&wasEditing&&part()?.chapters.some(c=>c.id===oldChapter)){newEditorId=oldNew;openEditor(oldChapter,true)}showStatus();
 }
 function flushCloud(){if(syncPromise)return syncPromise;syncPromise=doFlush().finally(()=>{syncPromise=null});return syncPromise}
 async function doFlush(){
@@ -82,7 +82,7 @@ async function syncNow(force=false){
  if(!ready||locked||sending||checking||conflict)return;
  if(mode==='edit'&&dirty&&!composing)save(false);
  if(pending){if(force||!cloudError)await flushCloud();return}
- if(dirty||composing||$('dialog').open||document.activeElement?.classList.contains('inline-name'))return;
+ if(dirty||composing||uiBusy())return;
  checking=true;cloudError='';statusCloud();
  try{
   // Read just the revision first, avoiding download of the complete manuscript on every check.
@@ -90,7 +90,7 @@ async function syncNow(force=false){
   const rv=Number(meta?.revision||0);if(rv!==revision){
    if(dirty||pending){conflict=true;persistJournal()}
    else if(mode==='edit'&&!force&&document.activeElement===$('editor'))remoteAvailable=true;
-   else {const r=await getRemote();if(locked)return;if(dirty||pending||$('dialog').open||document.activeElement?.classList.contains('inline-name')){if(dirty||pending){conflict=true;persistJournal()}else remoteAvailable=true}else adopt(r,true)}
+   else {const r=await getRemote();if(locked)return;if(dirty||pending||uiBusy()){if(dirty||pending){conflict=true;persistJournal()}else remoteAvailable=true}else adopt(r,true)}
   }else remoteAvailable=false;
  }catch(e){cloudError=errorText(e)}
  finally{checking=false;showStatus();if(pending&&!conflict&&!cloudError&&!locked)flushCloud()}
@@ -114,13 +114,13 @@ function recoveryDialog(){
  const found=listRecovery();
  dialog('<h2>本機草稿救援</h2><div class="stack"><p>舊試作版及未完成同步的草稿不會自動覆蓋雲端。先下載備份，再選擇是否取代目前工作區。</p>'+(!found.length?'<p>沒有其他本機草稿。</p>':found.map((r,i)=>'<div class="card"><b>'+ (r.key===KEY?'舊版試作草稿':'未同步草稿 · '+esc(dt(r.saved)))+'</b><small>'+(r.invalid?'格式異常，仍可下載原始內容':r.content.works.length+' 部作品'+(r.revision===null?'':' · 原雲端 v'+r.revision))+'</small><div class="row"><button data-download="'+i+'">下載備份</button>'+(!r.invalid?'<button data-recover="'+i+'">還原到目前工作區</button>':'')+'</div></div>').join(''))+'<button data-close>關閉</button></div>');
  $('dialogBody').querySelectorAll('[data-download]').forEach(b=>b.onclick=()=>downloadData(found[Number(b.dataset.download)].raw&&found[Number(b.dataset.download)].key===KEY?found[Number(b.dataset.download)].raw:found[Number(b.dataset.download)].content,'Corner-Studio-local-recovery'));
- $('dialogBody').querySelectorAll('[data-recover]').forEach(b=>b.onclick=()=>{const r=found[Number(b.dataset.recover)];if(conflict||sending||checking){alert('請先完成同步或處理版本衝突。');return}restoreConfirm(r.content,r)});
+ $('dialogBody').querySelectorAll('[data-recover]').forEach(b=>b.onclick=()=>{const r=found[Number(b.dataset.recover)];if(conflict||sending||checking){notifyError('請先完成同步或處理版本衝突。');return}restoreConfirm(r.content,r)});
 }
 function restoreConfirm(next,source=null){
  dialog('<h2>還原到目前工作區</h2><div class="stack"><p>讀取到 '+next.works.length+' 部作品。還原會取代目前整個工作區，並同步到雲端。若其他裝置已更新，會暫停同步，保留兩份內容。</p><button id="saveBeforeImport">先匯出目前資料</button><label class="check"><input type="checkbox" id="importCheck">我確認要取代目前工作區。</label><div class="row" style="justify-content:flex-end"><button data-close>取消</button><button class="primary" id="doImport" disabled>確定還原</button></div></div>');
  $('saveBeforeImport').onclick=exportBackup;$('importCheck').onchange=e=>$('doImport').disabled=!e.target.checked;
  $('doImport').onclick=()=>{
-  if(!ready||locked||conflict||sending||checking)return alert('請先完成同步或處理版本衝突。');
+  if(!ready||locked||conflict||sending||checking)return notifyError('請先完成同步或處理版本衝突。');
   const old=data,oldPending=pending;data=next;pending=snapshot()!==baseline;
   if(source&&source.revision!==null&&source.revision!==revision&&pending)conflict=true;
   if(!persistJournal()){data=old;pending=oldPending;conflict=false;showStatus();return}
@@ -140,7 +140,7 @@ async function resolveDialog(){
   $('conflictCheck').onchange=e=>$('takeRemote').disabled=!e.target.checked;
   $('takeRemote').onclick=()=>{
    // Preserve a separate recovery copy before switching.
-   if(!persistJournal()){showStatus();return alert('本機備援失敗，請先下載草稿。')}
+   if(!persistJournal()){showStatus();return notifyError('本機備援失敗，請先下載草稿。')}
    journalKey='corner-studio-pending:'+ownerId+':'+uid();close();adopt(r);
   };
  }catch(e){cloudError=errorText(e)}
@@ -150,7 +150,7 @@ function gateCloud(message){
  locked=true;ready=false;clearTimeout(cloudTimer);clearTimeout(timer);
  if($('dialog').open)close();$('sidebar').innerHTML='';
  $('main').innerHTML='<div class="empty"><h2>私人作者工作室</h2><p>'+esc(message)+'</p><div class="row" style="justify-content:center;margin-top:16px"><a class="homeLink" href="../">返回遊樂園登入</a><button id="retryBoot">重新連線</button></div></div>';
- $('retryBoot').onclick=()=>location.reload();data=EMPTY();mode='list';activeChapter=null;document.body.classList.remove('editing','focus');statusCloud();
+ $('retryBoot').onclick=()=>location.reload();data=EMPTY();mode='list';activeChapter=null;homeView=true;document.body.classList.remove('editing','focus','subpage');document.body.classList.add('works-home');statusCloud();
 }
 async function bootCloud(){
  try{
