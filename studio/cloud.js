@@ -38,9 +38,9 @@ async function getRemote(){
  return {...r,revision:rev,content:validate(r.content)};
 }
 function adopt(r,keep=false){
- const oldWork=workId,oldPart=partId,oldChapter=activeChapter,wasEditing=mode==='edit',oldHome=homeView,oldNew=newEditorId;remoteAvailable=false;
- revision=r.revision;cloudTime=r.updated_at;data=r.content;baseline=snapshot();pending=false;dirty=false;conflict=false;cloudError='';persistJournal();
- workId=keep?oldWork:null;partId=keep?oldPart:null;homeView=keep?oldHome:true;clearTimeout(timer);renderList();if(keep&&wasEditing){const dest=work()?.parts.find(p=>p.chapters.some(c=>c.id===oldChapter));if(dest){partId=dest.id;newEditorId=oldNew;openEditor(oldChapter,true,true)}}updateRecoveryNote();showStatus();
+ const oldWork=workId,oldPart=partId,oldChapter=activeChapter,wasEditing=mode==='edit',oldHome=homeView,oldNew=newEditorId,wasFocus=document.body.classList.contains('focus'),oldContent=wasEditing?canonical(current()):null,oldScroll=$('editor')?.scrollTop||0;remoteAvailable=false;
+ revision=r.revision;cloudTime=r.updated_at;data=r.content;captureWorkSignatures();baseline=snapshot();pending=false;dirty=false;conflict=false;cloudError='';persistJournal();
+ workId=keep?oldWork:null;partId=keep?oldPart:null;homeView=keep?oldHome:true;clearTimeout(timer);const same=keep&&wasEditing&&current()&&canonical(current())===oldContent;if(same){renderSide();showStatus();updateRecoveryNote();return}renderList();if(keep&&wasEditing){const dest=work()?.parts.find(p=>p.chapters.some(c=>c.id===oldChapter));if(dest){partId=dest.id;newEditorId=oldNew;openEditor(oldChapter,true,true);if(wasFocus){document.body.classList.add('focus');$('focusMode').textContent='離開專注模式'}$('editor').scrollTop=oldScroll}}updateRecoveryNote();showStatus();
 }
 function flushCloud(){if(syncPromise)return syncPromise;syncPromise=doFlush().finally(()=>{syncPromise=null});return syncPromise}
 async function doFlush(){
@@ -126,7 +126,7 @@ function restoreConfirm(next,source=null){
  $('saveBeforeImport').onclick=exportBackup;$('importCheck').onchange=e=>$('doImport').disabled=!e.target.checked;
  $('doImport').onclick=()=>{
   if(!ready||locked||conflict||sending||checking)return notifyError('請先完成同步或處理版本衝突。');
-  const old=data,oldPending=pending;data=next;pending=snapshot()!==baseline;
+  const old=data,oldPending=pending;data=next;captureWorkSignatures();pending=snapshot()!==baseline;
   if(source&&source.revision!==null&&source.revision!==revision&&pending)conflict=true;
   if(!persistJournal()){data=old;pending=oldPending;conflict=false;showStatus();return}
   clearTimeout(timer);dirty=false;workId=null;partId=null;close();renderList();cloudStore();
@@ -152,7 +152,7 @@ async function resolveDialog(){
  finally{checking=false;showStatus()}
 }
 function gateCloud(message){
- locked=true;ready=false;clearTimeout(cloudTimer);clearTimeout(timer);
+ locked=true;ready=false;closeNoteBox();characterCache=null;localPrefs=null;clearTimeout(cloudTimer);clearTimeout(timer);
  if($('dialog').open)close();$('sidebar').innerHTML='';
  $('main').innerHTML='<div class="empty"><h2>私人作者工作室</h2><p>'+esc(message)+'</p><div class="row" style="justify-content:center;margin-top:16px"><a class="homeLink" href="../">返回遊樂園登入</a><button id="retryBoot">重新連線</button></div></div>';
  $('retryBoot').onclick=()=>location.reload();data=EMPTY();mode='list';activeChapter=null;homeView=true;document.body.classList.remove('editing','focus','subpage');document.body.classList.add('works-home');statusCloud();
