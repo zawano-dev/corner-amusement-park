@@ -7,7 +7,7 @@ const snapshot=()=>canonical(data);
 function downloadData(value,name='Corner-Studio-backup'){const blob=new Blob([typeof value==='string'?value:JSON.stringify(value,null,2)],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
 function statusCloud(){
  const msg=locked?'登入已失效，請重新登入':!ready?(cloudError||'正在確認登入與雲端資料…'):conflict?'版本衝突：本機草稿已保留，暫停同步':cloudError?'同步失敗：'+cloudError:sending?'正在同步雲端…':dirty?'正在編輯，尚未存檔':pending?'本機已儲存，等待雲端同步':remoteAvailable?'其他裝置已有新版，請立即同步或回到作品頁面':revision?'雲端已同步 · v'+revision+' · '+dt(cloudTime):'雲端尚無草稿';
- $('cloudState').textContent=msg;$('cloudState').classList.toggle('error',!!(cloudError||conflict||locked));
+ $('cloudState').textContent=msg;if(conflict||cloudError||locked)$('cloudPanel').open=true;$('cloudState').classList.toggle('error',!!(cloudError||conflict||locked));
  $('syncNow').disabled=!ready||sending||checking||locked||conflict;$('worksHome').disabled=!ready||locked;
  $('resolveCloud').hidden=!conflict;
  $('recoverLocal').hidden=!ready||locked;
@@ -40,7 +40,7 @@ async function getRemote(){
 function adopt(r,keep=false){
  const oldWork=workId,oldPart=partId,oldChapter=activeChapter,wasEditing=mode==='edit',oldHome=homeView,oldNew=newEditorId;remoteAvailable=false;
  revision=r.revision;cloudTime=r.updated_at;data=r.content;baseline=snapshot();pending=false;dirty=false;conflict=false;cloudError='';persistJournal();
- workId=keep?oldWork:null;partId=keep?oldPart:null;homeView=keep?oldHome:true;clearTimeout(timer);renderList();if(keep&&wasEditing&&part()?.chapters.some(c=>c.id===oldChapter)){newEditorId=oldNew;openEditor(oldChapter,true)}showStatus();
+ workId=keep?oldWork:null;partId=keep?oldPart:null;homeView=keep?oldHome:true;clearTimeout(timer);renderList();if(keep&&wasEditing){const dest=work()?.parts.find(p=>p.chapters.some(c=>c.id===oldChapter));if(dest){partId=dest.id;newEditorId=oldNew;openEditor(oldChapter,true,true)}}updateRecoveryNote();showStatus();
 }
 function flushCloud(){if(syncPromise)return syncPromise;syncPromise=doFlush().finally(()=>{syncPromise=null});return syncPromise}
 async function doFlush(){
@@ -65,7 +65,7 @@ async function doFlush(){
  }catch(e){cloudError=errorText(e)}
  finally{
   sending=false;
-  if(!locked){pending=snapshot()!==baseline;persistJournal();showStatus();}
+  if(!locked){pending=snapshot()!==baseline;persistJournal();updateRecoveryNote();showStatus();}
   if(pending&&!conflict&&!locked&&!cloudError){clearTimeout(cloudTimer);cloudTimer=setTimeout(flushCloud,300)}
  }
 }
@@ -80,17 +80,17 @@ async function flushUntilCurrent(){
 }
 async function syncNow(force=false){
  if(!ready||locked||sending||checking||conflict)return;
- if(mode==='edit'&&dirty&&!composing)save(false);
+ if(mode==='edit'&&dirty&&!composing&&(!$('exitPanel')||$('exitPanel').hidden))save(false);
  if(pending){if(force||!cloudError)await flushCloud();return}
- if(dirty||composing||uiBusy())return;
+ if(dirty||composing||uiBusy()||($('exitPanel')&&!$('exitPanel').hidden))return;
  checking=true;cloudError='';statusCloud();
  try{
   // Read just the revision first, avoiding download of the complete manuscript on every check.
   const {data:meta,error}=await bounded(client.from('studio_archive').select('revision,updated_at').eq('owner',ownerId).maybeSingle());if(error)throw error;if(locked)return;
   const rv=Number(meta?.revision||0);if(rv!==revision){
    if(dirty||pending){conflict=true;persistJournal()}
-   else if(mode==='edit'&&!force&&document.activeElement===$('editor'))remoteAvailable=true;
-   else {const r=await getRemote();if(locked)return;if(dirty||pending||uiBusy()){if(dirty||pending){conflict=true;persistJournal()}else remoteAvailable=true}else adopt(r,true)}
+   else if(composing)remoteAvailable=true;
+   else {const r=await getRemote();if(locked)return;if(dirty||pending||composing||uiBusy()){if(dirty||pending){conflict=true;persistJournal()}else remoteAvailable=true}else adopt(r,true)}
   }else remoteAvailable=false;
  }catch(e){cloudError=errorText(e)}
  finally{checking=false;showStatus();if(pending&&!conflict&&!cloudError&&!locked)flushCloud()}
@@ -108,11 +108,16 @@ function listRecovery(){
  }catch(e){storageError='無法讀取本機舊草稿，請確認瀏覽器儲存功能。'}
  return found;
 }
+function updateRecoveryNote(){
+ if(!ready||locked)return;const found=listRecovery().filter(r=>r.invalid||canonical(r.content)!==baseline);
+ $('recoveryNote').hidden=!found.length;$('recoveryNote').textContent=found.length?'有 '+found.length+' 份內容不同的本機救援紀錄，可先下載或比對。':'';
+}
+function describeSnapshot(x){let chapters=x.works.flatMap(w=>w.parts.flatMap(p=>p.chapters)),last=chapters.map(c=>c.saved||c.modified||c.created||'').sort().at(-1),words=chapters.reduce((n,c)=>n+count(plain(c.html)).total,0);return x.works.length+' 部作品 · '+chapters.length+' 章 · '+words.toLocaleString()+' 字（含標點） · 最近存檔 '+dt(last)}
 function recoveryDialog(){
  if(!ready||locked)return;
  if(mode==='edit'&&dirty)save(false);
  const found=listRecovery();
- dialog('<h2>本機草稿救援</h2><div class="stack"><p>舊試作版及未完成同步的草稿不會自動覆蓋雲端。先下載備份，再選擇是否取代目前工作區。</p>'+(!found.length?'<p>沒有其他本機草稿。</p>':found.map((r,i)=>'<div class="card"><b>'+ (r.key===KEY?'舊版試作草稿':'未同步草稿 · '+esc(dt(r.saved)))+'</b><small>'+(r.invalid?'格式異常，仍可下載原始內容':r.content.works.length+' 部作品'+(r.revision===null?'':' · 原雲端 v'+r.revision))+'</small><div class="row"><button data-download="'+i+'">下載備份</button>'+(!r.invalid?'<button data-recover="'+i+'">還原到目前工作區</button>':'')+'</div></div>').join(''))+'<button data-close>關閉</button></div>');
+ dialog('<h2>本機草稿救援</h2><div class="stack"><p>舊試作版及未完成同步的草稿不會自動覆蓋雲端。先下載備份，再選擇是否取代目前工作區。</p><small>目前工作區：'+esc(describeSnapshot(data))+'</small>'+(!found.length?'<p>沒有其他本機草稿。</p>':found.map((r,i)=>'<div class="card"><b>'+ (r.key===KEY?'舊版試作草稿':'未同步草稿 · '+esc(dt(r.saved)))+'</b><small>'+(r.invalid?'格式異常，仍可下載原始內容':esc(describeSnapshot(r.content))+(r.revision===null?'':' · 原雲端 v'+r.revision))+'</small><div class="row"><button data-download="'+i+'">下載備份</button>'+(!r.invalid?'<button data-recover="'+i+'">還原到目前工作區</button>':'')+'</div></div>').join(''))+'<button data-close>關閉</button></div>');
  $('dialogBody').querySelectorAll('[data-download]').forEach(b=>b.onclick=()=>downloadData(found[Number(b.dataset.download)].raw&&found[Number(b.dataset.download)].key===KEY?found[Number(b.dataset.download)].raw:found[Number(b.dataset.download)].content,'Corner-Studio-local-recovery'));
  $('dialogBody').querySelectorAll('[data-recover]').forEach(b=>b.onclick=()=>{const r=found[Number(b.dataset.recover)];if(conflict||sending||checking){notifyError('請先完成同步或處理版本衝突。');return}restoreConfirm(r.content,r)});
 }
@@ -135,9 +140,9 @@ async function resolveDialog(){
  try{
   const r=await getRemote();if(locked)return;
   const local=structuredClone(data);
-  dialog('<h2>雲端版本衝突</h2><div class="stack"><p>目前工作區以 v'+revision+' 為基礎，雲端目前為 v'+r.revision+'。系統不會自動合併或覆蓋。</p><button id="downloadMine">下載本機草稿</button><button id="downloadTheirs">下載雲端版本</button><label class="check"><input type="checkbox" id="conflictCheck">我已備份要保留的內容，確定載入雲端版本。</label><button id="takeRemote" class="primary" disabled>載入雲端版本</button><button data-close>繼續保留本機草稿（暫停同步）</button></div>');
+  dialog('<h2>雲端版本衝突</h2><div class="stack"><p>目前工作區以 v'+revision+' 為基礎，雲端目前為 v'+r.revision+'。系統不會自動合併或覆蓋。</p><small>本機：'+esc(describeSnapshot(local))+'</small><small>雲端：'+esc(describeSnapshot(r.content))+' · '+esc(dt(r.updated_at))+'</small><button id="downloadMine">下載本機草稿</button><button id="downloadTheirs">下載雲端版本</button><label class="check"><input type="checkbox" id="conflictCheck">我已備份要保留的內容，確認選擇下方版本。</label><button id="takeRemote" class="primary" disabled>載入雲端版本</button><button id="takeLocal" disabled>保留本機版本並同步（取代雲端）</button><button data-close>繼續保留本機草稿（暫停同步）</button></div>');
   $('downloadMine').onclick=()=>downloadData(local,'Corner-Studio-conflict-local');$('downloadTheirs').onclick=()=>downloadData(r.content,'Corner-Studio-conflict-cloud');
-  $('conflictCheck').onchange=e=>$('takeRemote').disabled=!e.target.checked;
+  $('conflictCheck').onchange=e=>{$('takeRemote').disabled=!e.target.checked;$('takeLocal').disabled=!e.target.checked};$('takeLocal').onclick=()=>{if(!persistJournal())return notifyError('本機備援失敗，請先下載草稿。');revision=r.revision;cloudTime=r.updated_at;baseline=canonical(r.content);conflict=false;pending=snapshot()!==baseline;close();cloudStore();flushCloud()};
   $('takeRemote').onclick=()=>{
    // Preserve a separate recovery copy before switching.
    if(!persistJournal()){showStatus();return notifyError('本機備援失敗，請先下載草稿。')}
@@ -161,14 +166,13 @@ async function bootCloud(){
   ownerId=s.session.user.id;journalKey='corner-studio-pending:'+ownerId+':'+uid();
   client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||!session||session.user.id!==ownerId){if(ready&&mode==='edit'&&dirty)save(false);if(ready)persistJournal();gateCloud('登入已失效，未同步內容仍保留在本機。')}});
   const remote=await getRemote();if(locked)return;ready=true;adopt(remote);
-  const candidates=listRecovery().filter(r=>!r.invalid&&canonical(r.content)!==baseline);
-  if(candidates.length){$('recoveryNote').hidden=false;$('recoveryNote').textContent='發現 '+candidates.length+' 份本機草稿，可使用「本機草稿救援」下載或還原。'}
+  updateRecoveryNote();
  }catch(e){cloudError=errorText(e);gateCloud(cloudError)}
 }
 $('syncNow').onclick=()=>syncNow(true);$('resolveCloud').onclick=resolveDialog;$('recoverLocal').onclick=recoveryDialog;
 window.addEventListener('online',()=>{if(ready&&!conflict)syncNow(true)});
 window.addEventListener('focus',()=>{if(ready&&!conflict&&!sending&&!checking)syncNow()});
-document.addEventListener('visibilitychange',()=>{if(!ready)return;if(document.visibilityState==='hidden'){if(mode==='edit'&&dirty)save(false);if(pending&&!conflict)flushCloud()}else if(!conflict)syncNow()});
+document.addEventListener('visibilitychange',()=>{if(!ready)return;if(document.visibilityState==='hidden'){if(mode==='edit'&&dirty&&(!$('exitPanel')||$('exitPanel').hidden))save(false);if(pending&&!conflict)flushCloud()}else if(!conflict)syncNow()});
 window.addEventListener('pagehide',()=>{if(ready&&mode==='edit'&&dirty)save(false)});
 window.addEventListener('beforeunload',e=>{if(!ready)return;if(mode==='edit'&&dirty)save(false);if(pending||sending||storageError){e.preventDefault();e.returnValue=''}});
 setInterval(()=>{if(document.visibilityState==='visible'&&ready&&!locked&&!conflict&&!dirty&&!composing&&!manualBusy)syncNow()},15000);
