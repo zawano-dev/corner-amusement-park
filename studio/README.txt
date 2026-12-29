@@ -1,3 +1,6 @@
+轉角遊樂園｜Studio V1.6.6.1
+手機鍵盤開啟時暫時隱藏字數、全選、複製列；收起後恢復。其餘沿用 0.6。
+
 轉角遊樂園｜V1.5 Studio Cloud Preview 0.6
 更新：解壓縮後，把 studio/ 資料夾內三個檔案覆蓋 GitHub 專案原 studio/。
 本更新僅含小說後台，不包含根目錄 index.html、sw.js、config.js。

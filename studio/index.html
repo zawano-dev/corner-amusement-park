@@ -229,14 +229,18 @@ button.danger-solid:hover{background:#722c3d!important}
  .workcard .compact-menu{justify-content:flex-end}
  .permanent-actions button,.removal-actions button{min-height:40px}
 }
+@media(max-width:720px){
+ body.editing.keyboard-open main>.editor-bottom{display:none!important}
+ body.editing.keyboard-open main>.editor{padding-bottom:16px}
+}
 </style>
 </head>
 <body>
-<header><div><h1><a href="../" style="color:inherit;text-decoration:none">轉角遊樂園 <small>Corner Amusement Park</small></a></h1><small>作者工作室 · V1.5 Studio Preview 0.6</small></div><details class="cloudbar" id="cloudPanel"><summary><span id="cloudState" role="status">正在確認登入…</span></summary><div class="row"><button id="worksHome">作品管理</button><button id="syncNow" disabled>立即同步</button><button id="backup">匯出備份</button><button id="restore">匯入備份</button><button id="recoverLocal" hidden>本機草稿救援</button><button id="resolveCloud" hidden>處理版本衝突</button><input type="file" id="importFile" accept=".json,application/json" hidden></div><small id="recoveryNote" hidden></small></details></header><div class="shell">
+<header><div><h1><a href="../" style="color:inherit;text-decoration:none">轉角遊樂園 <small>Corner Amusement Park</small></a></h1><small>作者工作室 · Studio V1.6.6.1</small></div><details class="cloudbar" id="cloudPanel"><summary><span id="cloudState" role="status">正在確認登入…</span></summary><div class="row"><button id="worksHome">作品管理</button><button id="syncNow" disabled>立即同步</button><button id="backup">匯出備份</button><button id="restore">匯入備份</button><button id="recoverLocal" hidden>本機草稿救援</button><button id="resolveCloud" hidden>處理版本衝突</button><input type="file" id="importFile" accept=".json,application/json" hidden></div><small id="recoveryNote" hidden></small></details></header><div class="shell">
 <aside id="sidebar"></aside>
 <main id="main"></main>
 </div>
-<footer>V1.5 Studio Preview 0.6 · 私人雲端草稿 · 尚未開放公開閱讀</footer>
+<footer>Studio V1.6.6.1 · 私人雲端草稿 · 尚未開放公開閱讀</footer>
 <dialog id="dialog"><div id="dialogBody"></div></dialog>
 <script src="../config.js?v=141"></script>
 <script>
@@ -506,7 +510,20 @@ function exportBackup(){if(!ready||locked)return;if(mode==='edit'&&dirty)save(fa
 $('backup').onclick=exportBackup;$('restore').onclick=()=>$('importFile').click();
 function validate(raw){if(!raw||raw.version!==1||!Array.isArray(raw.works))throw Error('不是此試作版的備份');let ids=new Set();const checkId=o=>{if(!o||typeof o.id!=='string'||!/^[a-zA-Z0-9_-]+$/.test(o.id)||ids.has(o.id))throw Error('資料識別碼無效');ids.add(o.id)};const string=(o,k)=>{if(typeof o[k]!=='string')throw Error('欄位無效')};const stamp=v=>v===null||typeof v==='string'&&Number.isFinite(Date.parse(v));for(let w of raw.works){checkId(w);for(let k of ['title','intro','type','tags','characters','rating'])string(w,k);if(w.tagList!==undefined&&(!Array.isArray(w.tagList)||w.tagList.some(t=>typeof t!=='string')))throw Error('TAG 格式錯誤');if(!Array.isArray(w.parts))throw Error('分部格式錯誤');for(let p of w.parts){checkId(p);string(p,'title');string(p,'intro');if(!Array.isArray(p.chapters))throw Error('章節格式錯誤');for(let c of p.chapters){checkId(c);for(let k of ['title','html','rating'])string(c,k);if(!['created','saved','modified','firstPublished'].every(k=>stamp(c[k]))||!Number.isSafeInteger(c.saveCount)||c.saveCount<0)throw Error('時間紀錄格式錯誤');c.html=clean(c.html);if(c.published){for(let k of ['title','html','rating'])string(c.published,k);if(!stamp(c.published.at)||!stamp(c.published.modified))throw Error('公開版本格式錯誤');c.published.html=clean(c.published.html)}}}}let q=raw.prefs||{};raw.prefs={font:['sans','serif'].includes(q.font)?q.font:'sans',size:['14','16','17','18','20','22','24','26'].includes(q.size)?q.size:'17',line:['1.5','1.9','2.3'].includes(q.line)?q.line:'1.9',bg:['cool','warm','dark'].includes(q.bg)?q.bg:'cool'};return raw}
 $('importFile').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f||!ready||locked)return;try{if(mode==='edit'&&dirty)save(false);let next=validate(JSON.parse(await f.text()));restoreConfirm(next)}catch(e){notifyError('匯入失敗：'+e.message)}};
-const updateViewport=()=>{const v=window.visualViewport;document.documentElement.style.setProperty('--view-height',(v?.height||window.innerHeight)+'px');document.documentElement.style.setProperty('--view-top',(v?.offsetTop||0)+'px')};window.addEventListener('resize',updateViewport);window.visualViewport?.addEventListener('resize',updateViewport);window.visualViewport?.addEventListener('scroll',updateViewport);updateViewport();$('worksHome').onclick=showWorks;
+let viewportBaseline=0, viewportWidth=0;
+const updateViewport=()=>{
+ const v=window.visualViewport,h=v?.height||window.innerHeight,w=window.innerWidth;
+ const root=document.documentElement;
+ root.style.setProperty('--view-height',h+'px');root.style.setProperty('--view-top',(v?.offsetTop||0)+'px');
+ if(Math.abs(w-viewportWidth)>40){viewportWidth=w;viewportBaseline=0;}
+ const focused=document.activeElement?.matches('input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable=true]');
+ const unzoomed=!v||Math.abs(v.scale-1)<0.05;
+ if(unzoomed&&!focused)viewportBaseline=Math.max(viewportBaseline,h,window.innerHeight);
+ const keyboard=w<=720&&unzoomed&&Math.max(viewportBaseline,window.innerHeight)-h>120&&(focused||document.body.classList.contains('keyboard-open'));
+ document.body.classList.toggle('keyboard-open',Boolean(keyboard));
+};
+window.addEventListener('resize',updateViewport);window.visualViewport?.addEventListener('resize',updateViewport);window.visualViewport?.addEventListener('scroll',updateViewport);
+document.addEventListener('focusin',updateViewport);document.addEventListener('focusout',()=>setTimeout(updateViewport,100));updateViewport();$('worksHome').onclick=showWorks;
 </script>
 <script src="cloud.js?v=06"></script>
 </body></html>
