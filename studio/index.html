@@ -170,14 +170,73 @@ button.chapter-link.active,button.chapter-link.active:hover{background:var(--ink
  .meta-options label{font-size:13px}.meta-options input[type=radio]{width:14px;height:14px}
 }
 @media(max-height:650px) and (min-width:721px){body.editing .topline h2{display:block}body.editing #chapterTitle{font-size:17px}}
+
+/* 0.6 writer management: compact lists, distinct safe actions */
+.workgrid .workcard,.workgrid .workcard:nth-child(even){background:var(--white);cursor:pointer;grid-template-rows:auto auto 1fr auto;gap:8px;padding:14px}
+.workgrid .workcard:hover{border-color:#77969a}
+.workcard .workhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.workcard .workname{padding:0;text-align:left;flex:1;min-width:0}
+.workcard .worknumbers{white-space:nowrap;font-size:12px;text-align:right;color:var(--muted)}
+.workcard .introclip{background:#e2eae9;border-radius:5px;padding:9px 11px;align-self:start;min-height:42px;max-height:calc(6 * 1.65em + 18px);overflow:hidden}
+button.tagchip{background:#cdDEDE!important;padding:3px 9px!important;border-radius:16px!important;font-size:13px;min-height:28px}
+button.tagchip:hover{background:#b5cece!important}
+.workfoot{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap}
+.compact-list{display:grid;gap:0;background:var(--white);border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.compact-list>.chapterrow{display:grid;grid-template-columns:54px minmax(90px,1fr) auto auto;align-items:center;gap:4px 10px;border:0;border-radius:0;border-bottom:1px solid #c3d2d2;background:transparent;padding:8px 9px;min-width:0}
+.compact-list>.chapterrow:nth-of-type(even){background:transparent}
+.compact-list>.chapterrow:last-child{border-bottom:0}
+.chapterrow .chapter-status{display:inline-block;text-align:center;font-size:11px;padding:3px 2px;border-radius:4px;width:54px;white-space:nowrap}
+.chapter-status.draft{background:#edf2f1;color:#586e70}.chapter-status.published{background:#d6e3d2;color:#3f6447}.chapter-status.changed{background:#eee1c4;color:#785d30}
+.chapter-titleline{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;min-width:0}
+.chapter-titleline .cardtitle{flex:0 1 auto;min-width:0;padding:2px 0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.chapter-time{font-size:11px;color:var(--muted);white-space:nowrap}
+.chapter-words{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;text-align:right}
+.compact-actions{display:flex;align-items:center;justify-content:flex-end;gap:3px;flex-wrap:nowrap}
+button.icon-action{display:inline-grid;place-items:center;min-height:30px;width:28px;padding:4px;color:var(--ink);border-radius:4px;flex:none}
+.icon-action svg{width:16px;height:16px;pointer-events:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chapterrow .publish-action{font-size:12px;font-weight:600;min-height:30px;padding:4px 6px;white-space:nowrap;min-width:64px}
+.compact-actions .publish-action.danger{color:var(--warn)}
+.chapterrow .inline-confirm,.chapterrow .compact-menu{grid-column:1/-1}
+.compact-menu{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end;border-top:1px solid var(--line);padding:6px 0}
+.compact-menu[hidden]{display:none!important}
+.compact-menu .danger{border-left:1px solid var(--line);border-radius:0;padding-left:12px}
+.workcard .compact-menu{cursor:default}
+.side-chapter-title{flex:1;min-width:0;overflow-wrap:anywhere}
+.side-published{background:#d6e3d2;color:#3f6447!important;border-radius:4px;padding:2px 4px;font-size:10px!important;opacity:1!important;white-space:nowrap}
+.count-mode{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap;margin:0 0 10px;font-size:12px;color:var(--muted)}
+.count-mode button{min-height:28px;padding:3px 8px;border-radius:14px!important;font-size:12px}
+.count-mode button.active{background:var(--ink)!important;color:#fff}
+button.danger-solid{background:var(--warn)!important;color:white!important;border-color:var(--warn)!important}
+button.danger-solid:hover{background:#722c3d!important}
+.removal-actions{justify-content:flex-end}.permanent-actions{justify-content:space-between}
+@media(max-width:1100px){
+ .compact-list>.chapterrow{grid-template-columns:54px minmax(0,1fr) auto;gap:4px 8px}
+ .compact-actions{grid-column:2/-1;justify-content:flex-end}
+}
+@media(min-width:1101px) and (max-width:1360px){
+ .compact-list>.chapterrow{grid-template-columns:54px minmax(80px,1fr) auto auto;gap:5px}
+ .compact-actions{gap:0}.compact-actions button.icon-action{width:26px}
+}
+@media(max-width:720px){
+ .workcard .worknumbers{font-size:11px}
+ .compact-list>.chapterrow{grid-template-columns:52px minmax(0,1fr) auto;padding:8px 6px;gap:4px 6px}
+ .chapterrow .chapter-status{width:52px}
+ .compact-actions{grid-column:1/-1;justify-content:flex-end;gap:3px;flex-wrap:wrap}
+ .compact-actions button.icon-action{min-height:35px;width:32px}
+ .chapter-titleline .cardtitle{font-size:14px}
+ .chapter-time{white-space:normal;font-size:10px}
+ .chapterrow .publish-action{min-height:35px;font-size:12px}
+ .workcard .compact-menu{justify-content:flex-end}
+ .permanent-actions button,.removal-actions button{min-height:40px}
+}
 </style>
 </head>
 <body>
-<header><div><h1><a href="../" style="color:inherit;text-decoration:none">轉角遊樂園 <small>Corner Amusement Park</small></a></h1><small>作者工作室 · V1.5 Studio Preview 0.5</small></div><details class="cloudbar" id="cloudPanel"><summary><span id="cloudState" role="status">正在確認登入…</span></summary><div class="row"><button id="worksHome">作品管理</button><button id="syncNow" disabled>立即同步</button><button id="backup">匯出備份</button><button id="restore">匯入備份</button><button id="recoverLocal" hidden>本機草稿救援</button><button id="resolveCloud" hidden>處理版本衝突</button><input type="file" id="importFile" accept=".json,application/json" hidden></div><small id="recoveryNote" hidden></small></details></header><div class="shell">
+<header><div><h1><a href="../" style="color:inherit;text-decoration:none">轉角遊樂園 <small>Corner Amusement Park</small></a></h1><small>作者工作室 · V1.5 Studio Preview 0.6</small></div><details class="cloudbar" id="cloudPanel"><summary><span id="cloudState" role="status">正在確認登入…</span></summary><div class="row"><button id="worksHome">作品管理</button><button id="syncNow" disabled>立即同步</button><button id="backup">匯出備份</button><button id="restore">匯入備份</button><button id="recoverLocal" hidden>本機草稿救援</button><button id="resolveCloud" hidden>處理版本衝突</button><input type="file" id="importFile" accept=".json,application/json" hidden></div><small id="recoveryNote" hidden></small></details></header><div class="shell">
 <aside id="sidebar"></aside>
 <main id="main"></main>
 </div>
-<footer>V1.5 Studio Preview 0.5 · 私人雲端草稿 · 尚未開放公開閱讀</footer>
+<footer>V1.5 Studio Preview 0.6 · 私人雲端草稿 · 尚未開放公開閱讀</footer>
 <dialog id="dialog"><div id="dialogBody"></div></dialog>
 <script src="../config.js?v=141"></script>
 <script>
@@ -207,7 +266,7 @@ function getStatus(c){return !c.published?'草稿':(c.title!==c.published.title|
 function statusHTML(c){let s=getStatus(c);return '<span class="pill '+(s==='已發布'?'published':s==='草稿'?'':'changed')+'">'+s+'</span>'}
 let dialogScroll=0;
 const isSubpage=()=>document.body.classList.contains('subpage');
-const uiBusy=()=>$('dialog').open||!!document.querySelector('.inline-confirm,.inline-name');
+const uiBusy=()=>$('dialog').open||!!document.querySelector('.inline-confirm,.inline-name,.compact-menu:not([hidden])');
 function dialog(html,wide=false){
  const d=$('dialog'),mobile=isMobile();if(!d.open)dialogScroll=window.scrollY;if(d.open)d.close();
  d.className=wide?'previewdialog':'';$('dialogBody').innerHTML='<div class="subpage-back"><button class="textbutton" data-close>‹ 返回</button></div><div id="dialogError" class="notice error" hidden role="alert"></div>'+html;
@@ -262,32 +321,56 @@ function renderSide(){
  normalize();const w=work(),side=$('sidebar');if(side.dataset.work)sideScroll.set(side.dataset.work,side.scrollTop);
  document.body.classList.toggle('works-home',homeView||!w);side.dataset.work=w?.id||'';
  if(homeView||!w){side.innerHTML='';return}
- side.innerHTML='<div class="stack"><button class="textbutton side-title" id="sideWork">'+esc(w.title)+'</button><div class="sideparts">'+w.parts.map(p=>'<div class="sidepart">'+(!p.unsectioned?'<button class="textbutton sidefold" data-side-part="'+p.id+'" aria-expanded="'+sideOpen(p)+'">'+(sideOpen(p)?'▾ ':'▸ ')+esc(p.title)+'</button>':'')+(sideOpen(p)?p.chapters.map(c=>'<button class="chapter-link '+(activeChapter===c.id?'active':'')+'" data-part="'+p.id+'" data-edit="'+c.id+'">'+esc(c.title)+'</button>').join('')+'<button class="textbutton side-add" data-side-add="'+p.id+'">＋ 章節</button>':'')+'</div>').join('')+'</div></div>';
+ side.innerHTML='<div class="stack"><button class="textbutton side-title" id="sideWork">'+esc(w.title)+'</button><div class="sideparts">'+w.parts.map(p=>'<div class="sidepart">'+(!p.unsectioned?'<button class="textbutton sidefold" data-side-part="'+p.id+'" aria-expanded="'+sideOpen(p)+'">'+(sideOpen(p)?'▾ ':'▸ ')+esc(p.title)+'</button>':'')+(sideOpen(p)?p.chapters.map(c=>'<button class="chapter-link '+(activeChapter===c.id?'active':'')+'" data-part="'+p.id+'" data-edit="'+c.id+'">'+'<span class="side-chapter-title">'+esc(c.title)+'</span>'+(c.published?'<small class="side-published">已發布</small>':'')+'</button>').join('')+'<button class="textbutton side-add" data-side-add="'+p.id+'">＋ 章節</button>':'')+'</div>').join('')+'</div></div>';
  $('sideWork').onclick=()=>{if(leave())renderList()};
  side.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{if(!leave())return;partId=b.dataset.part;openEditor(b.dataset.edit,true)});
  side.querySelectorAll('[data-side-part]').forEach(b=>b.onclick=()=>{const p=w.parts.find(p=>p.id===b.dataset.sidePart);sideExpanded.set(p.id,!sideOpen(p));renderSide()});
  side.querySelectorAll('[data-side-add]').forEach(b=>b.onclick=()=>{if(!leave())return;partId=b.dataset.sideAdd;addChapter()});
  side.scrollTop=sideScroll.get(w.id)||0;
 }
-function chapterRow(c,i,p){return '<article class="card chapterrow"><div class="row between"><button class="textbutton cardtitle" data-action="edit" data-id="'+c.id+'" title="編輯正文">'+esc(c.title)+'</button>'+statusHTML(c)+'<button class="textbutton" data-rename="'+c.id+'">重新命名</button></div><small>最後儲存 '+dt(c.saved)+'</small><div class="chapter-actions"><button data-action="edit" data-id="'+c.id+'">編輯正文</button><button data-action="preview" data-id="'+c.id+'">預覽草稿</button><button data-action="up" '+(!i?'disabled':'')+' data-id="'+c.id+'" aria-label="上移">↑</button><button data-action="down" '+(i===p.chapters.length-1?'disabled':'')+' data-id="'+c.id+'" aria-label="下移">↓</button><button data-action="move" data-id="'+c.id+'">移至其他分部</button><button data-action="delete" data-id="'+c.id+'" class="danger">刪除</button></div><div class="publishbar">'+(c.published?'<button data-action="public" data-id="'+c.id+'">查看模擬公開版本</button><button data-action="unpublish" class="danger" data-id="'+c.id+'">取消發布</button>':'')+(getStatus(c)!=='已發布'?'<button data-action="publish" data-id="'+c.id+'">'+(c.published?'更新公開版本':'發布章節')+'</button>':'')+'</div></article>'}
+let countMode='total';try{if(localStorage.getItem('corner-studio-count-mode')==='without')countMode='without'}catch{}
+const countCache=new WeakMap();
+function chapterCounts(c){let old=countCache.get(c);if(old&&old.html===c.html)return old.value;const value=count(plain(c.html));countCache.set(c,{html:c.html,value});return value}
+function totalWords(chapters){return chapters.reduce((n,c)=>n+chapterCounts(c)[countMode],0)}
+function wordsLabel(chapters){return totalWords(chapters).toLocaleString('zh-TW')+' 字'}
+function allChapters(w){return w.parts.flatMap(p=>p.chapters)}
+function workNumbers(w){const parts=w.parts.filter(p=>!p.unsectioned).length,chs=allChapters(w);return (parts?parts+' 部 · ':'')+chs.length+' 章 · '+wordsLabel(chs)}
+function countSwitcher(){return '<div class="count-mode" aria-label="字數統計"><span>字數統計</span><button data-count-mode="total" class="'+(countMode==='total'?'active':'')+'" aria-pressed="'+(countMode==='total')+'">含標點</button><button data-count-mode="without" class="'+(countMode==='without'?'active':'')+'" aria-pressed="'+(countMode==='without')+'">不含標點</button></div>'}
+const iconPaths={rename:'<path d="m4 16-.7 4.7L8 20l12-12-4-4z"/><path d="m13 7 4 4"/>',preview:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',up:'<path d="M12 19V5m-6 6 6-6 6 6"/>',down:'<path d="M12 5v14m-6-6 6 6 6-6"/>',move:'<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M7 13h9m-3-3 3 3-3 3"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'};
+function iconButton(icon,label,attrs=''){return '<button type="button" class="icon-action" title="'+esc(label)+'" aria-label="'+esc(label)+'" '+attrs+'><svg viewBox="0 0 24 24" aria-hidden="true">'+iconPaths[icon]+'</svg></button>'}
+function chapterRow(c,i,p){
+ const status=getStatus(c),changed=status==='有未發布的修改',kind=!c.published?'draft':changed?'changed':'published',label=changed?'待更新':status;
+ const action=c.published&&!changed?'unpublish':'publish',publishText=!c.published?'發布':changed?'更新發布':'取消發布';
+ const attr=(a)=>'data-action="'+a+'" data-id="'+c.id+'"';
+ return '<article class="card chapterrow"><span class="chapter-status '+kind+'" title="'+esc(status)+'">'+esc(label)+'</span><div class="chapter-titleline"><button class="textbutton cardtitle" '+attr('edit')+' title="編輯正文">'+esc(c.title)+'</button><small class="chapter-time" title="最後儲存 '+esc(dt(c.saved))+'">'+esc(dt(c.saved))+'</small></div><span class="chapter-words" title="'+(countMode==='total'?'含標點':'不含標點')+'">'+wordsLabel([c])+'</span><div class="compact-actions">'+iconButton('rename','重新命名','data-rename="'+c.id+'"')+iconButton('preview','預覽草稿',attr('preview'))+iconButton('up','上移',attr('up')+(!i?' disabled':''))+iconButton('down','下移',attr('down')+(i===p.chapters.length-1?' disabled':''))+iconButton('move','移至其他分部',attr('move'))+'<button class="publish-action '+(action==='unpublish'?'danger':'')+'" '+attr(action)+'>'+publishText+'</button>'+iconButton('more','其他操作','data-more aria-expanded="false"')+'</div><div class="compact-menu" hidden>'+(c.published?'<button '+attr('public')+'>查看模擬公開版本</button>':'')+(changed?'<button '+attr('unpublish')+'>取消發布</button>':'')+'<button '+attr('delete')+' class="danger">刪除章節</button></div></article>'
+}
+function workCard(w){return '<article class="card workcard" data-work-card="'+w.id+'"><div class="workhead"><button class="textbutton workname" data-open-work="'+w.id+'">'+esc(w.title)+'</button><small class="worknumbers">'+workNumbers(w)+'</small></div><div class="tagbox">'+tagLinks(w)+'</div><p class="introclip">'+esc(w.intro||'')+'</p><div class="workfoot"><button data-work-settings="'+w.id+'">作品設定</button>'+iconButton('more','其他操作','data-more aria-expanded="false"')+'</div><div class="compact-menu" hidden><button class="danger" data-delete-work="'+w.id+'">刪除作品</button></div></article>'}
+function closeMenus(except=null){for(const menu of document.querySelectorAll('.compact-menu:not([hidden])')){const host=menu.closest('article');if(host===except)continue;menu.hidden=true;host.querySelector('[data-more]')?.setAttribute('aria-expanded','false')}}
+function bindListControls(){
+ $('main').querySelectorAll('[data-count-mode]').forEach(b=>b.onclick=()=>{countMode=b.dataset.countMode;try{localStorage.setItem('corner-studio-count-mode',countMode)}catch{}renderList()});
+ $('main').querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{const host=b.closest('article'),menu=host.querySelector('.compact-menu'),open=menu.hidden;closeMenus(host);menu.hidden=!open;b.setAttribute('aria-expanded',String(open))});
+ $('main').querySelectorAll('[data-work-card]').forEach(card=>card.onclick=e=>{if(e.target.closest('button,input,select,textarea,a,.compact-menu,.inline-confirm')||!window.getSelection()?.isCollapsed)return;chooseWork(card.dataset.workCard)});
+}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-more],.compact-menu'))closeMenus()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
 function tagLinks(w){return tagsOf(w).map(t=>'<button class="textbutton tagchip" data-tag-link="'+esc(t)+'">'+esc(t)+'</button>').join('')}
 function metaInfo(w){return '<div class="workmeta">'+[['作品類型',w.type],['分級',w.rating==='限制級'?'限制向':'一般向'],['關聯角色',w.characters]].filter(([k,v])=>String(v||'').trim()).map(([k,v])=>'<div><b>'+k+'：</b>'+esc(v)+'</div>').join('')+'</div><div class="tagbox" style="margin-bottom:10px">'+tagLinks(w)+'</div>'}
 function partMarkup(p,i,w){
- const rows=p.chapters.map((c,i)=>chapterRow(c,i,p)).join('')||'<p class="empty">尚無章節</p>';
+ const rows=p.chapters.length?'<div class="compact-list">'+p.chapters.map((c,i)=>chapterRow(c,i,p)).join('')+'</div>':'<p class="empty">尚無章節</p>';
  if(p.unsectioned)return '<section class="plainchapters" data-folder="'+p.id+'"><div class="stack">'+rows+'<button class="textbutton addchapter" data-paction="add">＋ 新增章節</button></div></section>';
- return '<section class="folder" data-folder="'+p.id+'"><div class="folderhead"><button class="textbutton foldertoggle" data-toggle="'+p.id+'" aria-expanded="'+folderOpen(p)+'"><span>'+(folderOpen(p)?'▾':'▸')+'</span><b>'+esc(p.title)+'</b><small>'+p.chapters.length+' 章</small></button><div class="row folderactions"><button data-paction="settings">設定</button><button data-paction="add">＋ 章節</button><button data-paction="up" '+(!i?'disabled':'')+' aria-label="分部上移">↑</button><button data-paction="down" '+(i===w.parts.length-1?'disabled':'')+' aria-label="分部下移">↓</button><button class="danger" data-paction="delete">移除</button></div></div>'+(folderOpen(p)?'<div class="folderbody">'+(p.intro?'<details><summary>分部簡介</summary><p class="partintro">'+esc(p.intro)+'</p></details>':'')+rows+'</div>':'')+'</section>'
+ return '<section class="folder" data-folder="'+p.id+'"><div class="folderhead"><button class="textbutton foldertoggle" data-toggle="'+p.id+'" aria-expanded="'+folderOpen(p)+'"><span>'+(folderOpen(p)?'▾':'▸')+'</span><b>'+esc(p.title)+'</b><small>'+p.chapters.length+' 章 · '+wordsLabel(p.chapters)+'</small></button><div class="row folderactions"><button data-paction="settings">設定</button><button data-paction="add">＋ 章節</button><button data-paction="up" '+(!i?'disabled':'')+' aria-label="分部上移">↑</button><button data-paction="down" '+(i===w.parts.length-1?'disabled':'')+' aria-label="分部下移">↓</button><button class="danger" data-paction="delete">移除</button></div></div>'+(folderOpen(p)?'<div class="folderbody">'+(p.intro?'<details><summary>分部簡介</summary><p class="partintro">'+esc(p.intro)+'</p></details>':'')+rows+'</div>':'')+'</section>'
 }
 function renderList(){
  const oldMode=mode;if(oldMode==='list')rememberScroll();mode='list';activeChapter=null;newEditorId=null;document.body.classList.remove('editing','focus');normalize();const w=work();if(!w)homeView=true;renderSide();displayedWork=homeView?null:w?.id;
  const pre='<div class="notice error" id="globalError" hidden></div>';
  if(homeView){
-  $('main').innerHTML=pre+'<div class="topline"><h2>作品管理</h2><button class="main-action" id="newMainWork">＋ 新增作品</button></div><div class="tagfilter">'+['',...new Set(data.works.flatMap(tagsOf))].map(t=>'<button class="'+(tagFilter===t?'active':'')+'" data-filter-tag="'+esc(t)+'">'+esc(t||'全部作品')+'</button>').join('')+'</div><div class="workgrid">'+(data.works.filter(x=>!tagFilter||tagsOf(x).includes(tagFilter)).map(x=>'<article class="card"><button class="textbutton workname" data-open-work="'+x.id+'">'+esc(x.title)+'</button><small>'+x.parts.reduce((n,p)=>n+p.chapters.length,0)+' 章</small><div class="tagbox">'+tagLinks(x)+'</div><p class="introclip">'+esc(x.intro)+'</p><div class="row"><button data-work-settings="'+x.id+'">作品設定</button><button class="danger" data-delete-work="'+x.id+'">刪除</button></div></article>').join('')||'<div class="empty">尚無作品。</div>')+'</div><div class="mobile-manage row"><button id="mobileBackupManage">備份及草稿救援</button></div>';
+  $('main').innerHTML=pre+'<div class="topline"><h2>作品管理</h2><button class="main-action" id="newMainWork">＋ 新增作品</button></div><div class="tagfilter">'+['',...new Set(data.works.flatMap(tagsOf))].map(t=>'<button class="'+(tagFilter===t?'active':'')+'" data-filter-tag="'+esc(t)+'">'+esc(t||'全部作品')+'</button>').join('')+'</div>'+countSwitcher()+'<div class="workgrid">'+(data.works.filter(x=>!tagFilter||tagsOf(x).includes(tagFilter)).map(workCard).join('')||'<div class="empty">尚無作品。</div>')+'</div><div class="mobile-manage row"><button id="mobileBackupManage">備份及草稿救援</button></div>';
   $('newMainWork').onclick=()=>editWork(true);$('main').querySelectorAll('[data-filter-tag]').forEach(b=>b.onclick=()=>{tagFilter=b.dataset.filterTag;renderList()});$('mobileBackupManage').onclick=backupPage;
   $('main').querySelectorAll('[data-open-work]').forEach(b=>b.onclick=()=>chooseWork(b.dataset.openWork));
   $('main').querySelectorAll('[data-work-settings]').forEach(b=>b.onclick=()=>{workId=b.dataset.workSettings;editWork(false)});
-  $('main').querySelectorAll('[data-delete-work]').forEach(b=>b.onclick=()=>{let x=data.works.find(w=>w.id===b.dataset.deleteWork);confirmRemoval('作品',x.title,()=>{data.works=data.works.filter(w=>w!==x);if(workId===x.id)workId=null;store();renderList()},b.closest('article'))});
+  $('main').querySelectorAll('[data-delete-work]').forEach(b=>b.onclick=()=>{let x=data.works.find(w=>w.id===b.dataset.deleteWork);confirmRemoval('作品',x.title,()=>{data.works=data.works.filter(w=>w!==x);if(workId===x.id)workId=null;store();renderList()},b.closest('article'),allChapters(x).length)});
  }else{
-  $('main').innerHTML=pre+'<div class="topline"><div><button id="toWorks" class="textbutton">‹ 作品管理</button><h2 class="workname">'+esc(w.title)+'</h2></div><div class="row"><button id="workSettings">作品設定</button><button class="main-action" id="addPart">＋ 分部</button></div></div>'+metaInfo(w)+(w.intro?'<details class="workintro" '+(introExpanded.get(w.id)?'open':'')+'><summary>作品簡介</summary><p>'+esc(w.intro)+'</p></details>':'')+'<div class="stack">'+w.parts.map((p,i)=>partMarkup(p,i,w)).join('')+(!w.parts.length?'<button class="main-action" id="emptyAddChapter">＋ 新增章節</button>':'')+'</div>';
+  $('main').innerHTML=pre+'<div class="topline"><div><button id="toWorks" class="textbutton">‹ 作品管理</button><h2 class="workname">'+esc(w.title)+'</h2><small>'+workNumbers(w)+'</small></div><div class="row"><button id="workSettings">作品設定</button><button class="main-action" id="addPart">＋ 分部</button></div></div>'+metaInfo(w)+(w.intro?'<details class="workintro" '+(introExpanded.get(w.id)?'open':'')+'><summary>作品簡介</summary><p>'+esc(w.intro)+'</p></details>':'')+countSwitcher()+'<div class="stack">'+w.parts.map((p,i)=>partMarkup(p,i,w)).join('')+(!w.parts.length?'<button class="main-action" id="emptyAddChapter">＋ 新增章節</button>':'')+'</div>';
   $('toWorks').onclick=showWorks;$('workSettings').onclick=()=>editWork(false);$('addPart').onclick=()=>editPart(true);if($('emptyAddChapter'))$('emptyAddChapter').onclick=()=>{let p={id:uid(),title:'章節',unsectioned:true,intro:'',chapters:[]};w.parts.push(p);partId=p.id;addChapter()};
   const intro=$('main').querySelector('.workintro');if(intro)intro.ontoggle=()=>introExpanded.set(w.id,intro.open);
   $('main').querySelectorAll('[data-folder]').forEach(section=>{
@@ -298,14 +381,26 @@ function renderList(){
    section.querySelectorAll('[data-paction]').forEach(b=>b.onclick=()=>{partId=id;const a=b.dataset.paction,i=w.parts.indexOf(p);if(a==='settings')editPart(false);if(a==='add'){expanded.set(id,true);addChapter()}if(a==='up'||a==='down'){const j=i+(a==='up'?-1:1);if(j>=0&&j<w.parts.length){[w.parts[i],w.parts[j]]=[w.parts[j],w.parts[i]];store();renderList()}}if(a==='delete')movePrompt(p,null,section)});
   });
  }
- $('main').querySelectorAll('[data-tag-link]').forEach(b=>b.onclick=()=>{tagFilter=b.dataset.tagLink;homeView=true;renderList()});const key=displayedWork||'home';requestAnimationFrame(()=>{if(mode==='list'&&!isSubpage()&&(displayedWork||'home')===key)window.scrollTo(0,scrollPositions.get(key)||0)});
+ bindListControls();$('main').querySelectorAll('[data-tag-link]').forEach(b=>b.onclick=()=>{tagFilter=b.dataset.tagLink;homeView=true;renderList()});const key=displayedWork||'home';requestAnimationFrame(()=>{if(mode==='list'&&!isSubpage()&&(displayedWork||'home')===key)window.scrollTo(0,scrollPositions.get(key)||0)});
  showStatus();if(remoteAvailable&&!pending&&!checking&&!conflict)queueMicrotask(()=>syncNow(true));
 }
 function backupPage(){dialog('<h2>備份及草稿救援</h2><div class="stack"><button id="backupHere">匯出備份</button><button id="restoreHere">匯入備份</button><button id="recoverHere">本機草稿救援</button><button data-close>返回作品管理</button></div>');$('backupHere').onclick=exportBackup;$('restoreHere').onclick=()=>$('importFile').click();$('recoverHere').onclick=recoveryDialog}
-function confirmRemoval(type,title,fn,target){
- const html='<h2>移除'+type+'</h2><div class="stack"><p>確定移除「'+esc(title)+'」及其全部稿件？請先備份。</p><button id="removeBackup">匯出備份</button><label class="check"><input id="removeCheck" type="checkbox">確認移除</label><div class="row"><button data-close>取消</button><button id="removeYes" class="danger" disabled>確認移除</button></div></div>';
- if(isMobile()&&target){document.querySelector('.inline-confirm')?.remove();const area=document.createElement('div');area.className='inline-confirm';area.innerHTML=html;target.append(area);area.querySelector('[data-close]').onclick=()=>area.remove();area.scrollIntoView({block:'nearest'});$('removeBackup').onclick=exportBackup;$('removeCheck').onchange=e=>$('removeYes').disabled=!e.target.checked;$('removeYes').onclick=()=>{area.remove();fn()};}
- else{dialog(html);$('removeBackup').onclick=exportBackup;$('removeCheck').onchange=e=>$('removeYes').disabled=!e.target.checked;$('removeYes').onclick=()=>{close();fn()}}
+function confirmRemoval(type,title,fn,target,number=null){
+ if(!ready||locked)return;
+ closeMenus();
+ let phase=1,area=null,done=false,enableTimer=null;
+ const mobile=isMobile()&&!!target;
+ const first='<h2>移除'+type+'</h2><div class="stack"><p>確定移除「'+esc(title)+'」'+(type==='作品'?'及其全部 '+(number??0)+' 章稿件':'')+'？請先備份。</p><button id="removeBackup">匯出備份</button><div class="row removal-actions"><button id="removeCancel">取消</button><button type="button" id="removeYes" class="danger-solid">確認移除</button></div></div>';
+ const second='<h2 style="color:var(--warn)">真的要刪除嗎？</h2><div class="stack"><p>你已經備份「'+esc(title)+'」的'+(type==='作品'?'完整稿件':'章節正文')+'了嗎？</p><p style="color:var(--warn)">此操作將同步至雲端，刪除後無法直接復原。</p><button id="removeBackup">匯出備份</button><div class="row permanent-actions"><button type="button" id="removeForever" class="danger-solid" disabled>永久刪除</button><button type="button" id="removeReturn" class="primary">返回</button></div></div>';
+ function cancel(){clearTimeout(enableTimer);done=true;if(mobile)area?.remove();else close()}
+ function draw(){
+  if(mobile){if(!area){document.querySelector('.inline-confirm')?.remove();area=document.createElement('div');area.className='inline-confirm';target.append(area)}area.innerHTML=phase===1?first:second;area.scrollIntoView({block:'nearest'})}
+  else dialog(phase===1?first:second);
+  $('removeBackup').onclick=exportBackup;
+  if(phase===1){$('removeCancel').onclick=cancel;$('removeYes').onclick=()=>{if(done)return;phase=2;draw()};$('removeCancel').focus({preventScroll:true})}
+  else{const btn=$('removeForever'),back=$('removeReturn');back.onclick=()=>{clearTimeout(enableTimer);phase=1;draw()};back.focus({preventScroll:true});enableTimer=setTimeout(()=>{if(btn.isConnected&&phase===2&&!done)btn.disabled=false},600);btn.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});btn.onclick=()=>{if(done||phase!==2||btn.disabled||!ready||locked)return;done=true;clearTimeout(enableTimer);if(mobile)area.remove();else close();fn()}}
+ }
+ draw()
 }
 function movePrompt(source,c,target){
  const w=work(),others=w.parts.filter(p=>p!==source),root=others.find(p=>p.unsectioned);
@@ -316,7 +411,7 @@ function movePrompt(source,c,target){
  if(c){dest.chapters.push(c);source.chapters.splice(source.chapters.indexOf(c),1)}else{dest.chapters.push(...source.chapters);w.parts.splice(w.parts.indexOf(source),1)}
  partId=dest.id;expanded.set(dest.id,true);sideExpanded.set(dest.id,true);store();renderList()};
 }
-function action(a,id,target){let p=part(),i=p.chapters.findIndex(c=>c.id===id),c=p.chapters[i];if(!c)return;if(a==='edit')return openEditor(id);if(a==='preview'||a==='public')return preview(a==='public'?c.published:c,a==='public');if(a==='up'||a==='down'){let j=i+(a==='up'?-1:1);if(j<0||j>=p.chapters.length)return;[p.chapters[i],p.chapters[j]]=[p.chapters[j],p.chapters[i]];store();renderList();return}if(a==='move'){movePrompt(p,c,target);return}if(a==='delete'){confirmRemoval('章節',c.title,()=>{p.chapters.splice(i,1);store();renderList()},target);return}
+function action(a,id,target){let p=part(),i=p.chapters.findIndex(c=>c.id===id),c=p.chapters[i];if(!c)return;if(a==='edit')return openEditor(id);if(a==='preview'||a==='public')return preview(a==='public'?c.published:c,a==='public');if(a==='up'||a==='down'){let j=i+(a==='up'?-1:1);if(j<0||j>=p.chapters.length)return;[p.chapters[i],p.chapters[j]]=[p.chapters[j],p.chapters[i]];store();renderList();return}if(a==='move'){movePrompt(p,c,target);return}if(a==='delete'){confirmRemoval('章節',c.title,()=>{const idx=p.chapters.findIndex(x=>x.id===c.id);if(idx>=0){p.chapters.splice(idx,1);store();renderList()}},target);return}
 
  let verb=a==='unpublish'?'取消發布':c.published?'更新公開版本':'發布章節';dialog('<h2>確認'+verb+'</h2><div class="stack"><p><strong>'+esc(work().title)+'／'+esc(c.title)+'</strong></p><p>分級：'+esc(work().rating==='限制級'?'限制級':c.rating)+'</p><p class="muted">'+(a==='unpublish'?'模擬取消公開版本，草稿仍會保留。':'以目前已儲存的草稿建立公開版本。')+' 本試作版不會真的公開內容。</p><label class="check"><input type="checkbox" id="confirmCheck">我已確認章節內容及公開設定。</label><div class="row" style="justify-content:flex-end"><button data-close>取消</button><button class="primary" id="confirmPublish" disabled>確認'+verb+'</button></div></div>');$('confirmCheck').onchange=e=>$('confirmPublish').disabled=!e.target.checked;$('confirmPublish').onclick=()=>{if(!$('confirmCheck').checked)return;if(a==='unpublish')c.published=null;else{c.firstPublished ||= now();c.published={title:c.title,html:c.html,rating:c.rating,at:now(),modified:c.modified}}store();close();renderList()}}
 function count(t){return {total:[...t.replace(/\s/gu,'')].length,without:[...t.replace(/[\s\p{P}\p{S}]/gu,'')].length}}
@@ -355,7 +450,7 @@ function openEditor(id,skip=false,checked=false){if(mode==='list'&&!checked&&!pe
  $('main').querySelectorAll('[data-cmd]').forEach(b=>{b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{const ed=$('editor');ed.focus();if(selection&&ed.contains(selection.commonAncestorContainer)){const s=window.getSelection();s.removeAllRanges();s.addRange(selection)}document.execCommand(b.dataset.cmd,false,null);mark();updateToolbar()}});
  for(let [id,key] of [['font','font'],['size','size'],['leading','line'],['editorBg','bg']]){$(id).value=data.prefs[key];$(id).onchange=e=>{data.prefs[key]=e.target.value;applyPrefs();store()}}
  $('focusMode').onclick=()=>{let f=document.body.classList.toggle('focus');$('focusMode').textContent=f?'離開專注模式':'專注模式'};
- $('backList').onclick=exitEditor;$('mobileBack').onclick=exitEditor;$('editorWorkHome').onclick=()=>exitEditor(true);$('editorWork').onclick=$('backList').onclick;$('editorPart').onclick=()=>{expanded.set(partId,true);exitEditor()};$('previewDraft').onclick=()=>{save(false);preview(current(),false)};$('saveDraft').onclick=manualSave;$('mobileSave').onclick=manualSave;
+ $('backList').onclick=()=>exitEditor();$('mobileBack').onclick=()=>exitEditor();$('editorWorkHome').onclick=()=>exitEditor(true);$('editorWork').onclick=$('backList').onclick;$('editorPart').onclick=()=>{expanded.set(partId,true);exitEditor()};$('previewDraft').onclick=()=>{save(false);preview(current(),false)};$('saveDraft').onclick=manualSave;$('mobileSave').onclick=manualSave;
  $('fontMinus').onclick=()=>resizeFont(-1);$('fontPlus').onclick=()=>resizeFont(1);$('selectBody').onpointerdown=e=>e.preventDefault();$('copyBody').onpointerdown=e=>e.preventDefault();$('selectBody').onclick=selectBody;$('copyBody').onclick=copyBody;
  $('editor').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();manualSave()}});applyPrefs();updateStats();renderRecords();showStatus();window.scrollTo(0,0);updateViewport()}
 function refreshIndent(){
@@ -413,5 +508,5 @@ function validate(raw){if(!raw||raw.version!==1||!Array.isArray(raw.works))throw
 $('importFile').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f||!ready||locked)return;try{if(mode==='edit'&&dirty)save(false);let next=validate(JSON.parse(await f.text()));restoreConfirm(next)}catch(e){notifyError('匯入失敗：'+e.message)}};
 const updateViewport=()=>{const v=window.visualViewport;document.documentElement.style.setProperty('--view-height',(v?.height||window.innerHeight)+'px');document.documentElement.style.setProperty('--view-top',(v?.offsetTop||0)+'px')};window.addEventListener('resize',updateViewport);window.visualViewport?.addEventListener('resize',updateViewport);window.visualViewport?.addEventListener('scroll',updateViewport);updateViewport();$('worksHome').onclick=showWorks;
 </script>
-<script src="cloud.js?v=05"></script>
+<script src="cloud.js?v=06"></script>
 </body></html>
