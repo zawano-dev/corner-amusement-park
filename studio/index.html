@@ -241,14 +241,27 @@ dialog.meta-wide{width:min(94vw,900px)}
 @media(min-width:721px){.author-panel summary{display:none}.author-panel:not([open]){display:none}.author-panel[open] .author-fields{margin-top:0}}
 @media(max-width:720px){body.editing main>.author-panel{display:block!important;padding:4px 10px}body.editing.keyboard-open:not(.author-open) main>.author-panel{display:none!important}.author-fields{grid-template-columns:1fr}.author-panel .rich-intro{min-height:100px}body.editing.author-open main{overflow-y:auto}body.editing.author-open main>.mobile-editbar{position:sticky;top:0;z-index:3}.mobile-editbar input{padding:5px 4px}.mobile-editbar button{padding:5px 6px!important}.mobile-editbar select{font-size:12px}.author-panel summary{font-size:13px}dialog.meta-wide{width:100%}}
 .workcard .workhead{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-items:start;justify-items:start}.workcard .workhead .workname{width:100%;max-width:100%;text-align:left}.workcard .worknumbers{margin-left:0;text-align:left;white-space:normal;overflow-wrap:anywhere}.workcard .work-statusline{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 6px;color:var(--muted);font-size:13px;min-width:0}.workcard .work-statusline .work-visibility{font-size:inherit;margin-right:0}.workcard .tagbox:empty{display:none}
+
+/* V1.6.8.2: keep card content at the top; only actions at the bottom. */
+.workgrid .workcard,.workgrid .workcard:nth-child(even){display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:8px}
+.workcard .introclip{align-self:stretch;flex:none}
+.workcard .workfoot{margin-top:auto}
+@media(max-width:720px){
+ .folderhead{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+ .folderhead .foldertoggle{width:100%;min-width:0;flex:none;flex-wrap:wrap;gap:6px}
+ .foldertoggle>span{flex:none}
+ .foldertoggle>b{min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
+ .foldertoggle>small{flex:none;margin-left:auto;white-space:normal}
+ .folderhead .folderactions{width:100%;margin-left:0;justify-content:flex-end;flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
-<header><div><h1><a class="brand" href="../" aria-label="轉角遊樂園首頁"><svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="24" cy="20" r="16"/><circle cx="24" cy="20" r="3"/><path d="M24 4v32M8 20h32M13 9l22 22M35 9 13 31M24 23 13 44h22L24 23M9 44h30"/><g fill="#255359"><rect x="21" y="1" width="6" height="6" rx="1"/><rect x="5" y="17" width="6" height="6" rx="1"/><rect x="37" y="17" width="6" height="6" rx="1"/><rect x="21" y="33" width="6" height="6" rx="1"/><rect x="10" y="6" width="6" height="6" rx="1"/><rect x="32" y="6" width="6" height="6" rx="1"/><rect x="10" y="28" width="6" height="6" rx="1"/><rect x="32" y="28" width="6" height="6" rx="1"/></g></svg><span>轉角遊樂園<small>Corner Amusement Park</small></span></a></h1><small>作者工作室 · Studio V1.6.8.1</small></div><details class="cloudbar" id="cloudPanel"><summary><span id="cloudState" role="status">正在確認登入…</span></summary><div class="row"><button id="worksHome">作品管理</button><button id="syncNow" disabled>立即同步</button><button id="backup">匯出備份</button><button id="restore">匯入備份</button><button id="recoverLocal" hidden>本機草稿救援</button><button id="resolveCloud" hidden>處理版本衝突</button><input type="file" id="importFile" accept=".json,application/json" hidden></div><small id="recoveryNote" hidden></small></details></header><div class="shell">
+<header><div><h1><a class="brand" href="../" aria-label="轉角遊樂園首頁"><svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="24" cy="20" r="16"/><circle cx="24" cy="20" r="3"/><path d="M24 4v32M8 20h32M13 9l22 22M35 9 13 31M24 23 13 44h22L24 23M9 44h30"/><g fill="#255359"><rect x="21" y="1" width="6" height="6" rx="1"/><rect x="5" y="17" width="6" height="6" rx="1"/><rect x="37" y="17" width="6" height="6" rx="1"/><rect x="21" y="33" width="6" height="6" rx="1"/><rect x="10" y="6" width="6" height="6" rx="1"/><rect x="32" y="6" width="6" height="6" rx="1"/><rect x="10" y="28" width="6" height="6" rx="1"/><rect x="32" y="28" width="6" height="6" rx="1"/></g></svg><span>轉角遊樂園<small>Corner Amusement Park</small></span></a></h1><small>作者工作室 · Studio V1.6.8.2</small></div><details class="cloudbar" id="cloudPanel"><summary><span id="cloudState" role="status">正在確認登入…</span></summary><div class="row"><button id="worksHome">作品管理</button><button id="syncNow" disabled>立即同步</button><button id="backup">匯出備份</button><button id="restore">匯入備份</button><button id="recoverLocal" hidden>本機草稿救援</button><button id="resolveCloud" hidden>處理版本衝突</button><input type="file" id="importFile" accept=".json,application/json" hidden></div><small id="recoveryNote" hidden></small></details></header><div class="shell">
 <aside id="sidebar"></aside>
 <main id="main"></main>
 </div>
-<footer>Studio V1.6.8.1 · 私人雲端草稿 · 尚未開放公開閱讀</footer>
+<footer>Studio V1.6.8.2 · 私人雲端草稿 · 尚未開放公開閱讀</footer>
 <dialog id="dialog"><div id="dialogBody"></div></dialog>
 <script src="../config.js?v=141"></script>
 <script>
