@@ -174,6 +174,6 @@ window.addEventListener('online',()=>{if(ready&&!conflict)syncNow(true)});
 window.addEventListener('focus',()=>{if(ready&&!conflict&&!sending&&!checking)syncNow()});
 document.addEventListener('visibilitychange',()=>{if(!ready)return;if(document.visibilityState==='hidden'){if(mode==='edit'&&dirty&&(!$('exitPanel')||$('exitPanel').hidden))save(false);if(pending&&!conflict)flushCloud()}else if(!conflict)syncNow()});
 window.addEventListener('pagehide',()=>{if(ready&&mode==='edit'&&dirty)save(false)});
-window.addEventListener('beforeunload',e=>{if(!ready)return;if(mode==='edit'&&dirty)save(false);if(pending||sending||storageError){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(!ready||allowUnload)return;if(mode==='edit'&&(dirty||composing)||pending||sending||conflict||storageError){e.preventDefault();e.returnValue=''}});
 setInterval(()=>{if(document.visibilityState==='visible'&&ready&&!locked&&!conflict&&!dirty&&!composing&&!manualBusy)syncNow()},15000);
 statusCloud();bootCloud();
