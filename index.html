@@ -388,7 +388,7 @@ function readAUForm148(old){let overrides={...old.auOverrides},values={...old.au
 const parkMain=document.querySelector('main');
 function parkHome(){document.body.classList.add('park-home');$('parkEntrance').hidden=false;$('parkStudio').hidden=!owner;$('parkLogin').hidden=!!owner;$('parkNotice').textContent='';window.scrollTo(0,0)}
 function parkRoles(){if(!owner){$('settings').showModal();return}document.body.classList.remove('park-home');$('parkEntrance').hidden=true;parkMain.hidden=false;window.scrollTo(0,0)}
-$('parkRoles').onclick=parkRoles;$('parkLogin').onclick=()=>$('settings').showModal();$('parkNovels').onclick=()=>{$('parkNotice').textContent='小說閱讀網站尚未正式開放。'};$('home').onclick=parkHome;
+$('parkRoles').onclick=parkRoles;$('parkLogin').onclick=()=>$('settings').showModal();$('parkNovels').onclick=()=>{if(!owner){$('settings').showModal();return}location.href='./reader/'};$('home').onclick=parkHome;
 const originalLoadPark=load;load=async function(c,user){await originalLoadPark(c,user);$('parkStudio').hidden=!owner;$('parkLogin').hidden=!!owner;};
 gate=function(){document.body.classList.remove('ready');parkMain.hidden=true;$('loginFields').hidden=false;$('accountFields').hidden=true;$('cloud').textContent='登入';if($('settings').open)$('settings').close();parkHome()};
 $('settings').addEventListener('cancel',e=>{if(!owner){e.preventDefault();$('settings').close()}});const closeParkLogin=document.createElement('button');closeParkLogin.type='button';closeParkLogin.textContent='返回首頁';closeParkLogin.onclick=()=>$('settings').close();$('loginFields').append(closeParkLogin);
