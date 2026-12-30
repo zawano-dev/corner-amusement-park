@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant-TW">
+<html lang="zh-TW">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -20,16 +20,34 @@ main>.breadcrumb{color:#E2EAE9}main>.breadcrumb a{color:#F5F8F8}.workoverview{di
 
 .parts .part:not(.chaptergrid){background:#C1D3D4;border:1px solid #B7C9CA;padding:8px; border-radius:7px}.part summary,.partintro{background:transparent}.partintro{padding:8px 10px}.chaptergrid{padding:5px;gap:5px}.chapterlink{background:#F5F8F8}.chapterlink:hover{background:#E2EAE9}.chapterlink small:last-child{color:#526B6D}.readtitle{align-items:center;flex-wrap:nowrap}.readtitle h1{flex:1 1 auto;min-width:0}.readtitle #prefToggle{flex:none;font-size:12px;color:inherit}.dates{display:block;margin-bottom:8px}.prefdialog{width:min(420px,calc(100% - 24px));max-height:85dvh;overflow:auto;border:1px solid #B7C9CA;border-radius:9px;background:#E2EAE9;color:#255359;padding:14px;box-shadow:0 8px 30px #17383b55}.prefdialog::backdrop{background:#17383b44}.prefrow{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid #B7C9CA}.prefrow>span:first-child{margin-right:auto;font-size:14px}.prefrow button{min-width:42px;min-height:40px;padding:6px 12px}.prefrow button[aria-pressed=true]{background:#255359;color:white}.prefrow .swatch[aria-pressed=true]{outline:2px solid #255359;outline-offset:2px}.prefrow svg{display:block;width:22px;height:22px}.prefrow output{min-width:24px;text-align:center}.reader.dark .dates{color:#b5c9c9}@media(max-width:700px){.readtitle h1{flex-basis:auto;font-size:20px}.prefrow button{padding:6px 9px}.prefdialog{padding:12px}}
 
-/* V1.5.3 */
+/* V1.5.4 */
 .reader{background:#F5F8F8}.reader.warm{background:#fff8ea}.reader.dark{background:#263539}.navpanel #prefToggle{font-size:12px;white-space:nowrap;flex:none}.navpanel>.row{gap:6px}.navpanel .navtitle{min-width:0;flex:1}.bodytext,.rich,.authornote,.book,.chapterlink,.chapter-nav,.readtitle{text-autospace:ideograph-alpha ideograph-numeric}.reader .tags:empty{display:none}.reader .row.between:has(>.tags:empty):not(:has(small)){display:none}@media(max-width:700px){.navpanel{top:env(safe-area-inset-top,0px)}.navpanel #prefToggle{padding:4px 0}.navpanel>.row{flex-wrap:nowrap}.navpanel .navtitle{overflow-wrap:anywhere}}
+
+/* V1.5.4 */
+:root{--sans:"Noto Sans TC",system-ui,-apple-system,"Microsoft JhengHei",sans-serif;--serif:"Noto Serif TC","Songti TC","PMingLiU",serif}
+.headerlinks{gap:3px;color:#E2EAE9}.headerlinks a{color:inherit;white-space:nowrap}.headerlinks a[aria-current]{text-decoration:underline;text-underline-offset:4px;font-weight:600}
+.worklayout{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);grid-template-areas:"chapters info";gap:24px;align-items:start}
+.worklayout .workdetails{grid-area:info;min-width:0}.worklayout .workchapters{grid-area:chapters;min-width:0}
+.worklayout .introsection{margin:20px 0 0}.worklayout .introbox{background:#F5F8F8;padding:12px;box-sizing:border-box}
+.worklayout .introbox.clip{-webkit-line-clamp:12;max-height:calc(12 * 1.7em + 24px)}
+.worklayout .introbox:not(.clip){max-height:none}
+.worklayout .chaptergrid{grid-template-columns:minmax(0,1fr)}
+.worklayout .chapterlink{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.worklayout .chapterlink small:last-child{margin:0;text-align:right;white-space:nowrap}
+.chapter-divider{border:0;border-top:1px solid #B7C9CA;margin:12px 0 16px}
+.dark .chapter-divider{border-color:#617478}
+html,.bodytext,.rich,.authornote,.book,.chapterlink,.chapter-nav,.readtitle{text-autospace:no-autospace}
+.pangu-gap{margin-inline-start:.18em}
+@media(max-width:700px){.worklayout{grid-template-columns:minmax(0,1fr);grid-template-areas:"info" "chapters";gap:20px}.headerlinks{width:100%;justify-content:flex-end;gap:2px;font-size:12px}.worklayout .chapterlink{padding:8px 10px}}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&amp;family=Noto+Serif+TC:wght@400;600;700&amp;display=swap">
 </head>
 <body>
-<header><a class="brand" href="../"><svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="24" cy="20" r="16"/><circle cx="24" cy="20" r="3"/><path d="M24 4v32M8 20h32M13 9l22 22M35 9 13 31M24 23 13 44h22L24 23M9 44h30"/><g fill="#255359"><rect x="21" y="1" width="6" height="6" rx="1"/><rect x="5" y="17" width="6" height="6" rx="1"/><rect x="37" y="17" width="6" height="6" rx="1"/><rect x="21" y="33" width="6" height="6" rx="1"/><rect x="10" y="6" width="6" height="6" rx="1"/><rect x="32" y="6" width="6" height="6" rx="1"/><rect x="10" y="28" width="6" height="6" rx="1"/><rect x="32" y="28" width="6" height="6" rx="1"/></g></svg><span>轉角遊樂園<small>Corner Amusement Park</small></span></a><div class="headerlinks"><a href="#/">小說區首頁</a><a href="../studio/">作者工作室</a></div></header>
+<header><a class="brand" href="../"><svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="24" cy="20" r="16"/><circle cx="24" cy="20" r="3"/><path d="M24 4v32M8 20h32M13 9l22 22M35 9 13 31M24 23 13 44h22L24 23M9 44h30"/><g fill="#255359"><rect x="21" y="1" width="6" height="6" rx="1"/><rect x="5" y="17" width="6" height="6" rx="1"/><rect x="37" y="17" width="6" height="6" rx="1"/><rect x="21" y="33" width="6" height="6" rx="1"/><rect x="10" y="6" width="6" height="6" rx="1"/><rect x="32" y="6" width="6" height="6" rx="1"/><rect x="10" y="28" width="6" height="6" rx="1"/><rect x="32" y="28" width="6" height="6" rx="1"/></g></svg><span>轉角遊樂園<small>Corner Amusement Park</small></span></a><nav class="headerlinks" aria-label="遊樂園導覽"><a href="../?area=roles">角色圖鑑</a><span aria-hidden="true">．</span><a href="#/" aria-current="page">故事劇場</a><span id="studioDot" hidden aria-hidden="true">．</span><a href="../studio/" id="studioLink" hidden>創作工坊</a></nav></header>
 <main id="app" aria-live="polite"><div class="panel gate"><h2>正在確認登入狀態</h2><p>私人閱讀網站</p></div></main>
-<footer>轉角遊樂園 · V1.5.3 私人閱讀</footer>
+<footer>轉角遊樂園 · V1.5.4 私人閱讀</footer>
 <div id="warning" class="warning" hidden role="dialog" aria-modal="true" aria-labelledby="warningtitle"><div class="warningcard"><div class="warnstripe" aria-hidden="true"></div><div class="warninginner"><h2 id="warningtitle">未滿十八歲不得搭乘本瀏覽設施。</h2><p>本章節包含限制級內容。</p><div class="row" style="justify-content:center"><button id="leave">放棄搭乘</button><button class="primary" id="enter">已滿十八歲，繼續閱讀</button></div></div><div class="warnstripe" aria-hidden="true"></div></div></div>
 <script src="../config.js?v=141"></script>
-<script type="module" src="./reader.js?v=153"></script>
+<script type="module" src="./reader.js?v=154"></script>
 </body>
 </html>
