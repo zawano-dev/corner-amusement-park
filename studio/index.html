@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#255359">
 <link rel="icon" href="../icon-192.png">
-<title>轉角遊樂園｜作者工作室</title>
+<title>轉角遊樂園｜創作工坊</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600&display=swap">
 <style>
 :root{--bg:#77969a;--paper:#e2eae9;--ink:#255359;--muted:#586e70;--line:#b8cbcc;--white:#f7f9f8;--accent:#577c8a;--warn:#8e354a;--serif:"Noto Serif TC","Songti TC","PMingLiU",serif}
@@ -275,6 +275,42 @@ body.editing>header.park-header1492,body.subpage>header.park-header1492{display:
 @media(max-width:720px){body:not(.works-home)>header.park-header1492{display:none!important}}
 .park-header1492 .cloudbar{display:block;text-align:right;flex:0 1 auto}
 .park-header1492 .cloudbar summary{cursor:pointer}
+
+/* V1.6.9: compact toolbar, display-only typography, preview navigation */
+html,body,input,textarea,[contenteditable]{text-autospace:ideograph-alpha ideograph-numeric}
+.editor,.preview,.rich-intro{font-family:"Noto Sans TC",system-ui,-apple-system,"Microsoft JhengHei",sans-serif}
+.rich-intro,.rich-intro p,.rich-intro div,.intro-rich,.author-preview,.author-preview div,.author-preview p{text-indent:0}
+.editor .aligned,.preview-paragraph.aligned{ text-indent:0 }
+.editor .separator,.preview-paragraph.separator{text-align:center;text-indent:0}
+.toolbar,.rich-tools{flex-wrap:nowrap;overflow-x:auto;align-items:center;gap:3px;max-width:100%;scrollbar-width:thin;scrollbar-color:#8ba6a7 transparent}
+.toolbar button,.rich-tools button{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-width:28px;min-height:30px;padding:3px 5px;font-size:13px}
+.toolbar .divider{display:none}
+.toolbar .mobilefont{display:inline-flex}
+.toolbar button:not(.primary):not([data-cmd]),.rich-tools button:not(.primary):not([data-cmd]){background:var(--white);border-color:var(--line)}
+.toolbar button[aria-pressed=true]:not(.primary):not([data-cmd]){background:var(--ink);color:white}
+.tool-icon{width:15px;height:15px;display:block;flex:none}
+.pangu-gap{margin-inline-start:.18em}
+.work-total{font-size:13px;color:var(--muted);font-weight:400;letter-spacing:0;margin-left:10px;white-space:nowrap}
+#studioTop,.preview-jump button{background:var(--ink);color:var(--white);border:1px solid var(--line);border-radius:50%;min-width:34px;width:34px;height:34px;min-height:34px;padding:0;font-size:13px;display:grid;place-items:center;box-shadow:0 2px 6px #17383b25}
+#studioTop:not(.primary),dialog .preview-jump button:not(.primary){background:var(--ink);color:var(--white);border-color:var(--line)}
+#studioTop:not(.primary):hover,dialog .preview-jump button:not(.primary):hover{background:#396770}
+#mobileRating{color:var(--ink);background:var(--white)}
+#studioTop{display:none;position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:8}
+.preview-jump{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:grid;gap:5px;z-index:10}
+dialog.previewdialog .preview-jump{position:sticky;bottom:4px;float:right;right:0;margin-top:-78px;transform:translateX(8px)}
+.preview-close-bottom{display:flex;justify-content:flex-end;margin-top:14px;padding-right:48px}
+dialog.previewdialog .preview{padding-right:48px}
+.hex-pop{position:fixed;z-index:1000;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:7px;box-shadow:0 5px 20px #17383b40;padding:10px;width:min(252px,calc(100vw - 16px));display:grid;gap:6px}
+.hex-pop .row{flex-wrap:nowrap;gap:5px}.hex-pop input{width:100px;flex:1;font:16px monospace}.hex-pop button{min-height:32px;white-space:nowrap;padding:3px 8px;font-size:13px}
+.hex-pop small{color:var(--warn)}
+@media(max-width:720px){
+ body:not(.editing):not(.subpage) #studioTop:not([hidden]){display:grid}
+ body.editing .toolbar [data-cmd=insertUnorderedList],body.editing .toolbar [data-cmd=removeFormat]{display:inline-flex}
+ body.editing .toolbar button{min-width:26px;padding:3px 4px;font-size:12px}
+ .rich-tools button{min-width:26px}
+ body.subpage dialog.previewdialog .preview-jump{position:fixed;right:max(7px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));margin:0;transform:none;float:none}
+ body.subpage dialog.previewdialog .preview{padding-right:36px}
+}
 </style>
 </head>
 <body>
@@ -282,7 +318,8 @@ body.editing>header.park-header1492,body.subpage>header.park-header1492{display:
 <aside id="sidebar"></aside>
 <main id="main"></main>
 </div>
-<footer>Studio V1.6.8.2 · 私人雲端草稿 · 尚未開放公開閱讀</footer>
+<button type="button" id="studioTop" aria-label="回到上方" title="回到上方" hidden>▲</button>
+<footer>Studio V1.6.9 · 私人雲端草稿 · 尚未開放公開閱讀</footer>
 <dialog id="dialog"><div id="dialogBody"></div></dialog>
 <script src="../config.js?v=141"></script>
 <script>
@@ -315,14 +352,15 @@ const statusCache=new WeakMap();function getStatus(c){if(!c.published)return '�
 function statusHTML(c){let s=getStatus(c);return '<span class="pill '+(s==='已發布'?'published':s==='草稿'?'':'changed')+'">'+s+'</span>'}
 let dialogScroll=0;
 const isSubpage=()=>document.body.classList.contains('subpage');
-const uiBusy=()=>!!activeNoteBox||$('dialog').open||!!document.querySelector('.inline-confirm,.inline-name,.compact-menu:not([hidden])');
+const uiBusy=()=>!!hexPopup||!!activeNoteBox||$('dialog').open||!!document.querySelector('.inline-confirm,.inline-name,.compact-menu:not([hidden])');
 function dialog(html,wide=false){
+ closeHex();
  const d=$('dialog'),mobile=isMobile();if(!d.open)dialogScroll=window.scrollY;if(d.open)d.close();
  d.className=wide?'previewdialog':'';$('dialogBody').innerHTML='<div class="subpage-back"><button class="textbutton" data-close>‹ 返回</button></div><div id="dialogError" class="notice error" hidden role="alert"></div>'+html;
  if(mobile){document.body.classList.add('subpage');d.show();d.scrollTop=0;window.scrollTo(0,0)}else{document.body.classList.remove('subpage');d.showModal()}
  $('dialogBody').querySelectorAll('[data-close]').forEach(b=>b.onclick=close);
 }
-function close(){const d=$('dialog');if(d.open)d.close();document.body.classList.remove('subpage');if(mode!=='edit')window.scrollTo(0,dialogScroll)}
+function close(){closeHex();const d=$('dialog');if(d.open)d.close();document.body.classList.remove('subpage');if(mode!=='edit')window.scrollTo(0,dialogScroll)}
 function notifyError(msg){if(!isMobile()){window.alert(msg);return}const el=$('dialog').open?$('dialogError'):($('mobileError')||$('globalError'));if(el){el.textContent=msg;el.hidden=false}}
 const tagsOf=w=>Array.isArray(w.tagList)?w.tagList: [...new Set(String(w.tags||'').split(/[、,，\n]+/).map(t=>t.trim()).filter(Boolean))];
 const TYPES=['BL','GL','無CP'];
@@ -413,10 +451,10 @@ function partMarkup(p,i,w){
  return '<section class="folder" data-folder="'+p.id+'"><div class="folderhead"><button class="textbutton foldertoggle" data-toggle="'+p.id+'" aria-expanded="'+folderOpen(p)+'"><span>'+(folderOpen(p)?'▾':'▸')+'</span><b>'+esc(p.title)+'</b><small>'+p.chapters.length+' 章 · '+wordsLabel(p.chapters)+'</small></button><div class="row folderactions"><button data-paction="settings">設定</button><button data-paction="add">＋ 章節</button><button data-paction="up" '+(!i?'disabled':'')+' aria-label="分部上移">↑</button><button data-paction="down" '+(i===w.parts.length-1?'disabled':'')+' aria-label="分部下移">↓</button><button class="danger" data-paction="delete">移除</button></div></div>'+(folderOpen(p)?'<div class="folderbody">'+(p.intro?'<details><summary>分部簡介</summary><div class="intro-rich">'+introMarkup(p)+'</div></details>':'')+rows+'</div>':'')+'</section>'
 }
 function renderList(){
- closeNoteBox();const oldMode=mode;if(oldMode==='list')rememberScroll();mode='list';activeChapter=null;newEditorId=null;document.body.classList.remove('editing','focus','author-open');normalize();const w=work();if(!w)homeView=true;renderSide();displayedWork=homeView?null:w?.id;
+ closeHex();closeNoteBox();const oldMode=mode;if(oldMode==='list')rememberScroll();mode='list';activeChapter=null;newEditorId=null;document.body.classList.remove('editing','focus','author-open');normalize();const w=work();if(!w)homeView=true;renderSide();displayedWork=homeView?null:w?.id;
  const pre='<div class="notice error" id="globalError" hidden></div>';
  if(homeView){
-  $('main').innerHTML=pre+'<div class="topline"><h2>作品管理</h2><button class="main-action" id="newMainWork">＋ 新增作品</button></div><div class="tagfilter">'+['',...new Set(data.works.flatMap(tagsOf))].map(t=>'<button class="'+(tagFilter===t?'active':'')+'" data-filter-tag="'+esc(t)+'">'+esc(t||'全部作品')+'</button>').join('')+'</div>'+countSwitcher()+'<div class="workgrid">'+(sortedWorks().filter(x=>!tagFilter||tagsOf(x).includes(tagFilter)).map(workCard).join('')||'<div class="empty">尚無作品。</div>')+'</div><div class="mobile-manage row"><button id="mobileBackupManage">備份及草稿救援</button></div>';
+  $('main').innerHTML=pre+'<div class="topline"><h2>作品管理<span class="work-total">共 '+data.works.length+' 部作品</span></h2><button class="main-action" id="newMainWork">＋ 新增作品</button></div><div class="tagfilter">'+['',...new Set(data.works.flatMap(tagsOf))].map(t=>'<button class="'+(tagFilter===t?'active':'')+'" data-filter-tag="'+esc(t)+'">'+esc(t||'全部作品')+'</button>').join('')+'</div>'+countSwitcher()+'<div class="workgrid">'+(sortedWorks().filter(x=>!tagFilter||tagsOf(x).includes(tagFilter)).map(workCard).join('')||'<div class="empty">尚無作品。</div>')+'</div><div class="mobile-manage row"><button id="mobileBackupManage">備份及草稿救援</button></div>';
   $('newMainWork').onclick=()=>editWork(true);$('main').querySelectorAll('[data-filter-tag]').forEach(b=>b.onclick=()=>{tagFilter=b.dataset.filterTag;renderList()});$('mobileBackupManage').onclick=backupPage;
   $('main').querySelectorAll('[data-open-work]').forEach(b=>b.onclick=()=>chooseWork(b.dataset.openWork));
   $('main').querySelectorAll('[data-work-settings]').forEach(b=>b.onclick=()=>{workId=b.dataset.workSettings;editWork(false)});
@@ -434,7 +472,7 @@ function renderList(){
   });
  }
  bindListControls();$('main').querySelectorAll('[data-tag-link]').forEach(b=>b.onclick=()=>{tagFilter=b.dataset.tagLink;homeView=true;renderList()});const key=displayedWork||'home';requestAnimationFrame(()=>{if(mode==='list'&&!isSubpage()&&(displayedWork||'home')===key)window.scrollTo(0,scrollPositions.get(key)||0)});
- showStatus();if(remoteAvailable&&!pending&&!checking&&!conflict)queueMicrotask(()=>syncNow(true));
+ panguReadOnly($('main'));syncStudioTop();showStatus();if(remoteAvailable&&!pending&&!checking&&!conflict)queueMicrotask(()=>syncNow(true));
 }
 function backupPage(){dialog('<h2>備份及草稿救援</h2><div class="stack"><button id="backupHere">匯出備份</button><button id="restoreHere">匯入備份</button><button id="recoverHere">本機草稿救援</button><button data-close>返回作品管理</button></div>');$('backupHere').onclick=exportBackup;$('restoreHere').onclick=()=>$('importFile').click();$('recoverHere').onclick=recoveryDialog}
 function confirmRemoval(type,title,fn,target,number=null){
@@ -495,20 +533,20 @@ async function manualSave(){
  }finally{manualBusy=false;buttons.forEach(b=>{b.disabled=false;b.textContent=b.dataset.label})}
 }
 function renderRecords(){let c=current();if(!c||!$('recordData'))return;$('recordData').innerHTML=[['建立時間',dt(c.created)],['首次發布時間',dt(c.firstPublished)],['正文最後修改',dt(c.modified)],['最後存檔',dt(c.saved)],['累計存檔次數',c.saveCount]].map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')}
-function applyPrefs(){let ed=$('editor'),p=editorPrefs();ed.style.fontFamily=p.font==='serif'?'var(--serif)':'inherit';ed.style.fontSize=(isMobile()?Math.max(16,Number(p.size)):p.size)+'px';ed.style.lineHeight=p.line;ed.style.background=p.bg==='warm'?'#fff9eb':p.bg==='dark'?'#223c40':'#f7f9f8';ed.style.color=p.bg==='dark'?'#e2eae9':'#255359'}
-function openEditor(id,skip=false,checked=false){closeNoteBox();if(mode==='list'&&!checked&&!pending&&!dirty&&!conflict&&!sending&&!checking&&ready){const wanted=workId;syncNow(true).then(()=>{if(locked||workId!==wanted)return;const found=work()?.parts.find(p=>p.chapters.some(c=>c.id===id));if(found){partId=found.id;openEditor(id,skip,true)}});return;}if(!skip&&!leave())return;rememberScroll();activeChapter=id;if(newEditorId!==id)newEditorId=null;let c=current();if(!c)return;mode='edit';dirty=false;selection=null;document.body.classList.remove('author-open');document.body.classList.add('editing');renderSide();$('main').innerHTML='<div class="mobile-editbar">'+'<input id="mobileTitle" aria-label="章節名稱" placeholder="輸入章節名稱" value="'+(newEditorId===id&&c.title==='未命名章節'?'':esc(c.title))+'">'+ratingSelect(c,'mobileRating')+'<button id="mobileBack">上一頁</button><button class="primary" id="mobileSave">儲存</button></div><div class="mobile-error" id="mobileError" hidden role="alert"></div><div id="mobileResult" hidden></div><div class="topline editor-topline"><div><div class="label"><button class="textbutton" id="editorWorkHome">作品管理</button> ／ <button class="textbutton" id="editorWork">'+esc(work().title)+'</button> ／ <button class="textbutton" id="editorPart">'+esc(part().title)+'</button></div><div class="chapter-heading"><input id="chapterTitle" aria-label="章節名稱" placeholder="輸入章節名稱" value="'+(newEditorId===id&&c.title==='未命名章節'?'':esc(c.title))+'">'+ratingSelect(c,'rating')+'<button class="textbutton" id="authorToggle" aria-expanded="false">▸ 作者的話</button></div></div><div class="row"><span id="editorStatus">'+statusHTML(c)+'</span><button id="focusMode">專注模式</button><button id="backList">章節管理</button></div></div><div class="notice error" id="globalError" hidden></div><div id="exitPanel" hidden></div><div class="toolbar" role="toolbar" aria-label="文字格式"><button data-cmd="undo" title="復原">↶</button><button data-cmd="redo" title="重做">↷</button><span class="divider"></span><button data-cmd="bold" title="粗體"><b>B</b></button><button data-cmd="italic" title="斜體"><i>I</i></button><button data-cmd="underline" title="底線"><u>U</u></button><button data-cmd="insertOrderedList" title="編號清單">1.</button><button data-cmd="insertUnorderedList" title="項目符號">•</button><button data-cmd="removeFormat" title="清除格式">清除格式</button><button id="insertSeparator" title="插入分隔線" aria-label="插入分隔線">＊</button><button id="addNote">註解</button><button id="toggleNotes" title="顯示／隱藏註解標記">標記</button><span class="divider"></span><button class="mobilefont" id="fontMinus" aria-label="縮小字級">A−</button><button class="mobilefont" id="fontPlus" aria-label="放大字級">A+</button><select id="font" aria-label="字體"><option value="sans">黑體</option><option value="serif">宋體</option></select><select id="size" aria-label="字級">'+[14,16,17,18,20,22,24,26].map(n=>'<option value="'+n+'">'+n+' px</option>').join('')+'</select><select id="leading" aria-label="行距"><option value="1.5">緊密</option><option value="1.9">標準</option><option value="2.3">寬鬆</option></select><select id="editorBg" aria-label="背景"><option value="cool">原色</option><option value="warm">米白</option><option value="dark">深色</option></select></div><div id="editor" class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="小說正文" data-placeholder="從這裡開始寫作……"></div><div class="editor-bottom"><div class="stats"><span id="countTotal"></span><span id="countWithout"></span></div><div class="row"><button id="copyBody">複製全文</button><button id="copyPlain">複製純文字</button><span id="copyFeedback" role="status"></span></div></div>'+authorPanel(c)+'<div class="savebar"><span id="saveStatus" class="status" role="status"></span><div class="row"><button id="previewDraft">閱讀預覽</button><button class="primary" id="saveDraft">儲存草稿</button></div></div><details class="records"><summary>時間紀錄</summary><dl id="recordData"></dl></details>';
+function applyPrefs(){let ed=$('editor'),p=editorPrefs();ed.style.fontSize=(isMobile()?Math.max(16,Number(p.size)):p.size)+'px';ed.style.lineHeight='1.9';ed.style.background='#f7f9f8';ed.style.color='#255359'}
+function openEditor(id,skip=false,checked=false){closeHex();closeNoteBox();if(mode==='list'&&!checked&&!pending&&!dirty&&!conflict&&!sending&&!checking&&ready){const wanted=workId;syncNow(true).then(()=>{if(locked||workId!==wanted)return;const found=work()?.parts.find(p=>p.chapters.some(c=>c.id===id));if(found){partId=found.id;openEditor(id,skip,true)}});return;}if(!skip&&!leave())return;rememberScroll();activeChapter=id;if(newEditorId!==id)newEditorId=null;let c=current();if(!c)return;mode='edit';dirty=false;selection=null;document.body.classList.remove('author-open');document.body.classList.add('editing');renderSide();$('main').innerHTML='<div class="mobile-editbar">'+'<input id="mobileTitle" aria-label="章節名稱" placeholder="輸入章節名稱" value="'+(newEditorId===id&&c.title==='未命名章節'?'':esc(c.title))+'">'+ratingSelect(c,'mobileRating')+'<button id="mobileBack">上一頁</button><button class="primary" id="mobileSave">儲存</button></div><div class="mobile-error" id="mobileError" hidden role="alert"></div><div id="mobileResult" hidden></div><div class="topline editor-topline"><div><div class="label"><button class="textbutton" id="editorWorkHome">作品管理</button> ／ <button class="textbutton" id="editorWork">'+esc(work().title)+'</button> ／ <button class="textbutton" id="editorPart">'+esc(part().title)+'</button></div><div class="chapter-heading"><input id="chapterTitle" aria-label="章節名稱" placeholder="輸入章節名稱" value="'+(newEditorId===id&&c.title==='未命名章節'?'':esc(c.title))+'">'+ratingSelect(c,'rating')+'<button class="textbutton" id="authorToggle" aria-expanded="false">▸ 作者的話</button></div></div><div class="row"><span id="editorStatus">'+statusHTML(c)+'</span><button id="focusMode">專注模式</button><button id="backList">章節管理</button></div></div><div class="notice error" id="globalError" hidden></div><div id="exitPanel" hidden></div>'+bodyToolbar()+'<div id="editor" class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="小說正文" data-placeholder="從這裡開始寫作……"></div><div class="editor-bottom"><div class="stats"><span id="countTotal"></span><span id="countWithout"></span></div><div class="row"><button id="copyBody">複製全文</button><button id="copyPlain">複製純文字</button><span id="copyFeedback" role="status"></span></div></div>'+authorPanel(c)+'<div class="savebar"><span id="saveStatus" class="status" role="status"></span><div class="row"><button id="previewDraft">閱讀預覽</button><button class="primary" id="saveDraft">儲存草稿</button></div></div><details class="records"><summary>時間紀錄</summary><dl id="recordData"></dl></details>';
  editorOriginalHTML=clean(c.html,true);editorNotes=structuredClone(c.notes||[]);const probe=document.createElement('div');probe.innerHTML=editorOriginalHTML;const looseLines=[...probe.childNodes].some(n=>n.nodeType===3&&/[\r\n]/.test(n.data)||n.nodeName==='BR');$('editor').innerHTML=looseLines&&!editorOriginalHTML.includes('data-note-id')?previewHTML(editorOriginalHTML):editorOriginalHTML;refreshIndent();editorInitialHTML=clean($('editor').innerHTML,true);$('chapterTitle').oninput=()=>{if($('mobileTitle').tagName==='INPUT')$('mobileTitle').value=$('chapterTitle').value;mark()};if($('mobileTitle').tagName==='INPUT')$('mobileTitle').oninput=()=>{$('chapterTitle').value=$('mobileTitle').value;mark()};$('rating').onchange=()=>{$('mobileRating').value=$('rating').value;mark()};$('mobileRating').onchange=()=>{$('rating').value=$('mobileRating').value;mark()};setupAuthorPanel();$('editor').oninput=mark;$('editor').addEventListener('compositionstart',()=>{composing=true;clearTimeout(timer)});$('editor').addEventListener('compositionend',()=>{composing=false;mark()});
  $('editor').addEventListener('paste',e=>{e.preventDefault();let h=e.clipboardData.getData('text/html'),t=e.clipboardData.getData('text/plain');if(h)document.execCommand('insertHTML',false,clean(h));else document.execCommand('insertText',false,t);mark()});
  $('main').querySelectorAll('[data-cmd]').forEach(b=>{b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{const ed=$('editor');ed.focus();if(selection&&ed.contains(selection.commonAncestorContainer)){const s=window.getSelection();s.removeAllRanges();s.addRange(selection)}document.execCommand(b.dataset.cmd,false,null);mark();updateToolbar()}});
- for(let [id,key] of [['font','font'],['size','size'],['leading','line'],['editorBg','bg']]){$(id).value=editorPrefs()[key];$(id).onchange=e=>{editorPrefs()[key]=e.target.value;applyPrefs();savePrefs()}}
+ setupBodyColors();
  $('focusMode').onclick=()=>{let f=document.body.classList.toggle('focus');$('focusMode').textContent=f?'離開專注模式':'專注模式'};
  $('backList').onclick=()=>exitEditor();$('mobileBack').onclick=()=>exitEditor();$('editorWorkHome').onclick=()=>exitEditor(true);$('editorWork').onclick=$('backList').onclick;$('editorPart').onclick=()=>{expanded.set(partId,true);exitEditor()};$('previewDraft').onclick=()=>{save(false);preview(current(),false)};$('saveDraft').onclick=manualSave;$('mobileSave').onclick=manualSave;
  $('fontMinus').onclick=()=>resizeFont(-1);$('fontPlus').onclick=()=>resizeFont(1);setupEditorExtras();
  $('editor').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();manualSave()}});applyPrefs();updateStats();renderRecords();showStatus();window.scrollTo(0,0);updateViewport()}
 function refreshIndent(){
- const ed=$('editor');if(!ed)return;const classify=(e,t)=>{e.classList.toggle('manual-indent',/^(?:[\u3000\u00a0\t]| {2,})/.test(t));e.classList.toggle('separator',/^\s*[*＊\-—－・•·~～#＃=＝\s]{2,}\s*$/.test(t)&&!!t.trim())};classify(ed,ed.firstChild?.nodeType===3?ed.firstChild.data:'');for(const e of ed.querySelectorAll('p,div'))classify(e,e.textContent)
+ const ed=$('editor');if(!ed)return;const classify=(e,t)=>{e.classList.toggle('manual-indent',/^(?:[\u3000\u00a0\t]| {2,})/.test(t));e.classList.toggle('separator',/^\s*(?:[*＊\-—－・•·~～#＃=＝\s]{2,}|End)\s*$/i.test(t)&&!!t.trim());e.classList.toggle('aligned',/^(center|right|end)$/.test(e.style.textAlign))};classify(ed,ed.firstChild?.nodeType===3?ed.firstChild.data:'');for(const e of ed.querySelectorAll('p,div'))classify(e,e.textContent)
 }
-function resizeFont(dir){const sizes=[14,16,17,18,20,22,24,26],i=sizes.indexOf(Number(editorPrefs().size)),n=sizes[Math.max(isMobile()?1:0,Math.min(sizes.length-1,i+dir))];editorPrefs().size=String(n);$('size').value=String(n);applyPrefs();savePrefs()}
+function resizeFont(dir){const sizes=[14,16,17,18,20,22,24,26],i=sizes.indexOf(Number(editorPrefs().size)),n=sizes[Math.max(isMobile()?1:0,Math.min(sizes.length-1,i+dir))];editorPrefs().size=String(n);applyPrefs();savePrefs()}
 function selectBody(){const ed=$('editor'),range=document.createRange();range.selectNodeContents(ed);ed.focus();const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);selection=range.cloneRange()}
 function exitEditor(home=false){requestExit(()=>{if(home)homeView=true;renderList()})}
 function requestExit(next,external=false){
@@ -522,36 +560,19 @@ function requestExit(next,external=false){
 }
 let exitBusy=false,allowUnload=false;
 document.addEventListener('click',e=>{const a=e.target.closest('header a[href]');if(a&&mode==='edit'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&e.button===0){e.preventDefault();requestExit(()=>location.assign(a.href),true)}});
-function updateToolbar(){document.querySelectorAll('[data-cmd]').forEach(b=>{if(['bold','italic','underline','insertOrderedList','insertUnorderedList'].includes(b.dataset.cmd))b.setAttribute('aria-pressed',String(document.queryCommandState(b.dataset.cmd)))})}
+function updateToolbar(){document.querySelectorAll('[data-cmd]').forEach(b=>{if(['bold','italic','underline','strikeThrough','insertUnorderedList','justifyLeft','justifyCenter','justifyRight'].includes(b.dataset.cmd))b.setAttribute('aria-pressed',String(document.queryCommandState(b.dataset.cmd)))})}
 document.addEventListener('selectionchange',()=>{let s=window.getSelection(),ed=$('editor');if(ed&&s.rangeCount&&ed.contains(s.anchorNode)&&ed.contains(s.focusNode)){selection=s.getRangeAt(0).cloneRange();updateToolbar()}});
 
 function previewHTML(html){
- const root=document.createElement('div');root.innerHTML=clean(html);
- const out=document.createElement('div');let line=document.createElement('div');line.className='preview-paragraph';
- let ended=false;
- function flush(force=false){
-  if(!line.hasChildNodes()&&!force)return;
-  const t=line.textContent;
-  if(/^(?:[\u3000\u00a0\t]| {2,})/.test(t))line.classList.add('manual-indent');
-  if(/^\s*(?:[*＊\-—－・•·~～#＃=＝\s]{2,})\s*$/.test(t)&&t.trim())line.classList.add('separator');
-  if(!line.hasChildNodes())line.append(document.createElement('br'));
-  out.append(line);line=document.createElement('div');line.className='preview-paragraph';ended=true;
- }
- function append(t,chain){if(!t)return;let node=document.createTextNode(t);for(let i=chain.length-1;i>=0;i--){const n=chain[i].cloneNode(false);n.append(node);node=n}line.append(node);ended=false}
- function walk(n,chain=[]){
-  if(n.nodeType===3){const pieces=n.data.split(/\r\n|\r|\n/);pieces.forEach((t,i)=>{if(i)flush(true);append(t,chain)});return}
-  if(n.nodeType!==1)return;
-  const tag=n.tagName;
-  if(tag==='BR'){flush(true);return}
-  if(['P','DIV'].includes(tag)){flush();const before=out.childNodes.length;for(const c of n.childNodes)walk(c,chain);if(line.hasChildNodes())flush();else if(out.childNodes.length===before)flush(true);return}
-  if(['OL','UL','LI','H2','H3','HR','BLOCKQUOTE'].includes(tag)){flush();out.append(n.cloneNode(true));ended=true;return}
-  for(const c of n.childNodes)walk(c,[...chain,n]);
- }
- for(const c of root.childNodes)walk(c);flush();
- return out.innerHTML;
+ const root=document.createElement('div');root.innerHTML=clean(html);const out=document.createElement('div');let line=document.createElement('div');line.className='preview-paragraph';let align='';
+ function flush(force=false){if(!line.childNodes.length&&!force)return;const text=line.textContent;if(/^(?:[\u3000\u00a0\t]| {2,})/.test(text))line.classList.add('manual-indent');if(/^\s*(?:[*＊\-—－・•·~～#＃=＝\s]{2,}|End)\s*$/i.test(text)&&text.trim())line.classList.add('separator');if(align){line.style.textAlign=align;if(align!=='left'&&align!=='start')line.classList.add('aligned')}if(!line.childNodes.length)line.append(document.createElement('br'));out.append(line);line=document.createElement('div');line.className='preview-paragraph'}
+ function append(text,chain){if(!text)return;let node=document.createTextNode(text);for(let i=chain.length-1;i>=0;i--){const n=chain[i].cloneNode(false);n.append(node);node=n}line.append(node)}
+ function walk(n,chain=[]){if(n.nodeType===3){n.data.split(/\r\n|\r|\n/).forEach((t,i)=>{if(i)flush(true);append(t,chain)});return}if(n.nodeType!==1)return;if(n.tagName==='BR'){flush(true);return}if(['P','DIV'].includes(n.tagName)){flush();const old=align;align=n.style.textAlign||old;const before=out.childNodes.length;const span=document.createElement('span');span.style.cssText=n.style.cssText;span.style.textAlign='';for(const c of n.childNodes)walk(c,span.style.length?[...chain,span]:chain);if(line.childNodes.length)flush();else if(out.childNodes.length===before)flush(true);align=old;return}
+ if(['OL','UL','LI','H2','H3','HR','BLOCKQUOTE'].includes(n.tagName)){flush();out.append(n.cloneNode(true));return}for(const c of n.childNodes)walk(c,[...chain,n])}
+ for(const c of root.childNodes)walk(c);flush();return out.innerHTML
 }
 
-function preview(c,pub){if(!c)return;dialog('<div class="topline"><div><div class="label">'+(pub?'模擬公開版本':'草稿閱讀預覽')+'</div><h2>'+esc(c.title)+'</h2></div><button data-close>關閉</button></div>'+ (pub?'<p class="muted" style="margin-bottom:12px;font-size:13px">首次發布 '+dt(current()?.firstPublished||part()?.chapters.find(ch=>ch.published===c)?.firstPublished)+' · 正文更新 '+dt(c.modified)+'</p>':'')+chapterTagPreview(c)+authorPreview(c,'authorStart')+'<div class="preview">'+(previewHTML(c.html)||'<span class="muted">尚無正文</span>')+'</div>'+authorPreview(c,'authorEnd'),true)}
+function preview(c,pub){if(!c)return;dialog('<div class="topline"><div><div class="label">'+(pub?'模擬公開版本':'草稿閱讀預覽')+'</div><h2>'+esc(c.title)+'</h2></div><button data-close>關閉</button></div>'+ (pub?'<p class="muted" style="margin-bottom:12px;font-size:13px">首次發布 '+dt(current()?.firstPublished||part()?.chapters.find(ch=>ch.published===c)?.firstPublished)+' · 正文更新 '+dt(c.modified)+'</p>':'')+chapterTagPreview(c)+authorPreview(c,'authorStart')+'<div class="preview">'+(previewHTML(c.html)||'<span class="muted">尚無正文</span>')+'</div>'+authorPreview(c,'authorEnd')+'<div class="preview-close-bottom"><button data-close>關閉</button></div><div class="preview-jump"><button type="button" id="previewTop" aria-label="回到上方">▲</button><button type="button" id="previewBottom" aria-label="跳至文末">▼</button></div>',true);setupPreviewJump();panguReadOnly($('dialogBody'))}
 function exportBackup(){if(!ready||locked)return;if(mode==='edit'&&dirty)save(false);downloadData(data)}
 $('backup').onclick=exportBackup;$('restore').onclick=()=>$('importFile').click();
 function validate(raw){if(!raw||raw.version!==1||!Array.isArray(raw.works))throw Error('不是此試作版的備份');let ids=new Set();const checkId=o=>{if(!o||typeof o.id!=='string'||!/^[a-zA-Z0-9_-]+$/.test(o.id)||ids.has(o.id))throw Error('資料識別碼無效');ids.add(o.id)};const string=(o,k)=>{if(typeof o[k]!=='string')throw Error('欄位無效')};const stamp=v=>v===null||typeof v==='string'&&Number.isFinite(Date.parse(v));for(let w of raw.works){checkId(w);if(w.isPublic!==undefined&&typeof w.isPublic!=='boolean')throw Error('作品公開設定格式錯誤');for(let k of ['title','intro','type','tags','characters','rating'])string(w,k);if(w.tagList!==undefined&&(!Array.isArray(w.tagList)||w.tagList.some(t=>typeof t!=='string')))throw Error('TAG 格式錯誤');if(!Array.isArray(w.parts))throw Error('分部格式錯誤');for(let p of w.parts){checkId(p);string(p,'title');string(p,'intro');if(!Array.isArray(p.chapters))throw Error('章節格式錯誤');for(let c of p.chapters){checkId(c);for(let k of ['title','html','rating'])string(c,k);if(!['created','saved','modified','firstPublished'].every(k=>stamp(c[k]))||!Number.isSafeInteger(c.saveCount)||c.saveCount<0)throw Error('時間紀錄格式錯誤');c.html=clean(c.html,true);validateChapterExtras(c);if(c.notes!==undefined&&(!Array.isArray(c.notes)||c.notes.some(n=>!n||typeof n.id!=='string'||typeof n.text!=='string'||typeof n.quote!=='string')))throw Error('註解格式錯誤');if(c.published){for(let k of ['title','html','rating'])string(c.published,k);if(!stamp(c.published.at)||!stamp(c.published.modified))throw Error('公開版本格式錯誤');c.published.html=clean(c.published.html);validateChapterExtras(c.published)}}}}let q=raw.prefs||{};raw.prefs={font:['sans','serif'].includes(q.font)?q.font:'sans',size:['14','16','17','18','20','22','24','26'].includes(q.size)?q.size:'17',line:['1.5','1.9','2.3'].includes(q.line)?q.line:'1.9',bg:['cool','warm','dark'].includes(q.bg)?q.bg:'cool'};return raw}
@@ -571,6 +592,6 @@ const updateViewport=()=>{
 window.addEventListener('resize',updateViewport);window.visualViewport?.addEventListener('resize',updateViewport);window.visualViewport?.addEventListener('scroll',updateViewport);
 document.addEventListener('focusin',updateViewport);document.addEventListener('focusout',()=>setTimeout(updateViewport,100));updateViewport();$('worksHome').onclick=showWorks;
 </script>
-<script src="enhance.js?v=168"></script>
+<script src="enhance.js?v=169"></script>
 <script src="cloud.js?v=168"></script>
 </body></html>
