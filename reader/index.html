@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#255359">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>轉角遊樂園｜小說閱讀</title>
+<title>轉角遊樂園｜故事劇場．夜間遊行</title>
 <link rel="icon" href="../icon-192.png">
 <link rel="apple-touch-icon" href="../icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600&display=swap">
@@ -92,15 +92,50 @@ body>header.park-header1492{display:flex;flex-wrap:wrap;justify-content:space-be
  .navpartchapters{padding:4px}
  .navpartchapters a{font-size:12px;padding:5px 7px}
 }
+
+/* V1.5.6.1 — 章節導覽自適應高度與捲軸配色 */
+.chapter-nav{scrollbar-color:#62868A #E2EAE9}
+.chapter-nav::-webkit-scrollbar{width:8px}
+.chapter-nav::-webkit-scrollbar-track{background:#E2EAE9;border-radius:8px}
+.chapter-nav::-webkit-scrollbar-thumb{background:#62868A;border-radius:8px;border:1px solid #E2EAE9}
+.chapter-nav::-webkit-scrollbar-thumb:hover{background:#255359}
+@media(min-width:701px){
+ .navpanel{max-height:55vh;max-height:55dvh}
+ .navcontents,.chapter-nav{flex:0 1 auto;min-height:0}
+ .chapter-nav{overscroll-behavior-y:auto}
+}
+
+/* V1.5.6.2 — 作品列表與章節導覽 */
+@media(min-width:701px){
+ .list .book{display:flex;flex-direction:row;align-items:center;gap:30px}
+ .list .book h2{flex:0 0 auto;max-width:60%;min-width:0}
+ .list .book .tags{flex:1 1 0;min-width:0;justify-content:flex-end}
+}
+@media(min-width:901px){.reading{grid-template-columns:300px minmax(0,1fr)}}
+.chapter-nav .r18{color:#8e354a}
+.chapter-nav a.current .r18{color:#ffb0c3}
+.reader-jump{position:fixed;z-index:4;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:5px}
+.reader-jump button{font:600 18px/1 system-ui,sans-serif;width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;color:#fff;background:#255359;border:1px solid #B7C9CA;box-shadow:0 1px 4px #17383b30}
+.reader-jump button:hover{background:#416f73}
+.reader-jump.vertical-jump{flex-direction:row-reverse}
+.reader.dark .reader-jump button{border-color:#819c9d}
+@media(max-width:700px){
+ .chapter-nav{flex-direction:row;align-items:stretch;max-height:none;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;overscroll-behavior-y:auto;padding:0 0 5px;gap:7px;white-space:nowrap}
+ .chapter-nav .navpart{flex:0 0 auto;max-width:none;min-width:0}
+ .chapter-nav .navparttitle{position:sticky;left:0;width:max-content;max-width:min(75vw,320px);white-space:normal}
+ .chapter-nav .navpartchapters{display:flex;align-items:stretch;gap:4px}
+ .chapter-nav .navpartchapters a{flex:0 0 auto;width:max-content;max-width:min(75vw,320px);white-space:normal}
+ .reader-jump button{width:34px;height:34px;min-height:34px}
+}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&amp;family=Noto+Serif+TC:wght@400;600;700&amp;display=swap">
 </head>
 <body>
 <header class="park-header1492"><a class="park-brand1492" href="../"><svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="24" cy="20" r="16"/><circle cx="24" cy="20" r="3"/><path d="M24 4v32M8 20h32M13 9l22 22M35 9 13 31M24 23 13 44h22L24 23M9 44h30"/><g fill="#255359"><rect x="21" y="1" width="6" height="6" rx="1"/><rect x="5" y="17" width="6" height="6" rx="1"/><rect x="37" y="17" width="6" height="6" rx="1"/><rect x="21" y="33" width="6" height="6" rx="1"/><rect x="10" y="6" width="6" height="6" rx="1"/><rect x="32" y="6" width="6" height="6" rx="1"/><rect x="10" y="28" width="6" height="6" rx="1"/><rect x="32" y="28" width="6" height="6" rx="1"/></g></svg><span class="park-brand-text">轉角遊樂園<small>Corner Amusement Park</small></span></a><nav class="park-nav1492" aria-label="遊樂園導覽"><a href="../character/">角色圖鑑</a><span class="park-nav-dot" aria-hidden="true">．</span><a href="../reader/" aria-current="page">故事劇場</a><span class="park-nav-dot" aria-hidden="true" hidden id="studioDot">．</span><a href="../studio/" hidden id="studioLink">創作工坊</a><span class="park-nav-dot" aria-hidden="true">．</span><a href="../profile/">園長室</a></nav></header>
 <main id="app" aria-live="polite"><div class="panel gate"><h2>正在確認登入狀態</h2><p>私人閱讀網站</p></div></main>
-<footer>轉角遊樂園 · V1.5.6 私人閱讀</footer>
+<footer>轉角遊樂園 · V1.5.6.2 私人閱讀</footer>
 <div id="warning" class="warning" hidden role="dialog" aria-modal="true" aria-labelledby="warningtitle"><div class="warningcard"><div class="warnstripe" aria-hidden="true"></div><div class="warninginner"><h2 id="warningtitle">未滿十八歲不得搭乘本瀏覽設施。</h2><p>本章節包含限制級內容。</p><div class="row" style="justify-content:center"><button id="leave">放棄搭乘</button><button class="primary" id="enter">已滿十八歲，繼續閱讀</button></div></div><div class="warnstripe" aria-hidden="true"></div></div></div>
 <script src="../config.js?v=141"></script>
-<script type="module" src="./reader.js?v=156"></script>
+<script type="module" src="./reader.js?v=1562"></script>
 </body>
 </html>
