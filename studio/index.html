@@ -311,6 +311,23 @@ dialog.previewdialog .preview{padding-right:48px}
  body.subpage dialog.previewdialog .preview-jump{position:fixed;right:max(7px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));margin:0;transform:none;float:none}
  body.subpage dialog.previewdialog .preview{padding-right:36px}
 }
+
+/* V1.6.9.3: compact title/statistics column; tags use remaining width. */
+.worklist .worklist-row{grid-template-columns:minmax(0,max-content) minmax(0,1fr) 24px;gap:8px;min-height:var(--workrow-min,76px)}
+.worklist-info{min-width:0;max-width: min(32vw,340px);display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.worklist .workname{font-weight:600}
+.worklist .worklist-stats,.worklist .worklist-stats .work-visibility{font-size:10px;line-height:1.4}
+.worklist .worklist-tags{max-height:62px;align-content:center;padding:0}
+.worklist .worklist-tags button.tagchip{font-size:14px;padding:3px 8px!important;min-height:28px}
+.worklist .worklist-tags.compact button.tagchip{font-size:12px;padding:2px 6px!important;min-height:22px}
+dialog.previewdialog .preview-jump[hidden]{display:none!important}
+@media(max-width:720px){
+ .worklist .worklist-row{grid-template-columns:minmax(0,1fr) 24px;gap:5px 8px;min-height:var(--workrow-min,76px)}
+ .worklist-info{grid-column:1;grid-row:1;max-width:100%}
+ .worklist .worklist-tags{grid-column:1/-1;grid-row:2}
+ .worklist .worklist-row>.icon-action{grid-column:2;grid-row:1}
+}
+@media(min-width:721px){.worklist .worklist-tags{grid-column:2;grid-row:1}.worklist .worklist-row>.icon-action{grid-column:3;grid-row:1}}
 </style>
 <style>
 .batchbar{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:0 0 10px;padding:8px 9px;background:var(--white);border:1px solid var(--line);border-radius:6px;font-size:12px}
@@ -328,7 +345,7 @@ dialog.previewdialog .preview{padding-right:48px}
 @media(max-width:720px){.compact-list>.chapterrow{grid-template-columns:72px minmax(0,1fr) auto}.batchbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 5px}.batchbar .batch-count{grid-column:1/-1}.batchbar button{grid-column:span 2;min-height:35px;white-space:nowrap;padding:4px 2px}.batchbar .primary{grid-column:span 3}}
 </style>
 <style>
-/* V1.6.9.2: switchable work list and independent preview spacing. */
+/* V1.6.9.3: switchable work list and independent preview spacing. */
 .work-viewbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .work-viewbar .count-mode{margin:0}
 .work-view-switch,.preview-reading-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
@@ -380,7 +397,7 @@ dialog.previewdialog .preview.vertical-preview{writing-mode:vertical-rl;text-ori
 <main id="main"></main>
 </div>
 <button type="button" id="studioTop" aria-label="回到上方" title="回到上方" hidden>▲</button>
-<footer>Studio V1.6.9.2 · 私人雲端草稿 · 尚未開放公開閱讀</footer>
+<footer>Studio V1.6.9.3 · 私人雲端草稿 · 尚未開放公開閱讀</footer>
 <dialog id="dialog"><div id="dialogBody"></div></dialog>
 <script src="../config.js?v=141"></script>
 <script>
@@ -481,7 +498,7 @@ let workView='cards',previewSpacing='standard',previewDirection='horizontal';
 try{if(localStorage.getItem('corner-studio-work-view')==='list')workView='list';const sp=localStorage.getItem('corner-studio-preview-spacing');if(['tight','standard','loose'].includes(sp))previewSpacing=sp;if(localStorage.getItem('corner-studio-preview-direction')==='vertical')previewDirection='vertical'}catch{}
 function workViewSwitcher(){return '<div class="work-view-switch" aria-label="作品顯示方式">'+[['list','條列'],['cards','作品卡']].map(([v,t])=>'<button type="button" data-work-view="'+v+'" class="'+(workView===v?'active':'')+'" aria-pressed="'+(workView===v)+'">'+t+'</button>').join('')+'</div>'}
 function workListNumbers(w){const n=w.parts.filter(p=>!p.unsectioned).length,chs=allChapters(w);return (n?n+' 部／':'')+chs.length+' 章／'+wordsLabel(chs)}
-function workListRow(w){return '<article class="card worklist-row" data-work-card="'+w.id+'"><button class="textbutton workname" data-open-work="'+w.id+'">'+workTitle(w)+'</button><div class="worklist-stats">'+workListNumbers(w)+'<div>'+visibilityBadge(w)+'</div></div><div class="tagbox worklist-tags" aria-label="作品 TAG">'+tagsOf(w).map(t=>'<button class="textbutton tagchip" title="'+esc(t)+'" data-tag-link="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>'+iconButton('more','其他操作','data-more aria-expanded="false"')+'<div class="compact-menu" hidden><button data-work-settings="'+w.id+'">作品設定</button><button data-visibility="'+w.id+'">'+(w.isPublic===true?'取消公開作品':'公開作品')+'</button><button data-pin="'+w.id+'">'+(w.pinned?'取消置頂':'置頂')+'</button><button class="danger" data-delete-work="'+w.id+'">刪除作品</button></div></article>'}
+function workListRow(w){return '<article class="card worklist-row" data-work-card="'+w.id+'"><div class="worklist-info"><button class="textbutton workname" data-open-work="'+w.id+'">'+workTitle(w)+'</button><div class="worklist-stats">'+workListNumbers(w)+'｜'+visibilityBadge(w)+'</div></div><div class="tagbox worklist-tags" aria-label="作品 TAG">'+tagsOf(w).map(t=>'<button class="textbutton tagchip" title="'+esc(t)+'" data-tag-link="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>'+iconButton('more','其他操作','data-more aria-expanded="false"')+'<div class="compact-menu" hidden><button data-work-settings="'+w.id+'">作品設定</button><button data-visibility="'+w.id+'">'+(w.isPublic===true?'取消公開作品':'公開作品')+'</button><button data-pin="'+w.id+'">'+(w.pinned?'取消置頂':'置頂')+'</button><button class="danger" data-delete-work="'+w.id+'">刪除作品</button></div></article>'}
 function fitWorkTags(){
  const list=document.querySelector('.worklist');if(!list)return;
  list.style.removeProperty('--workrow-min');
@@ -680,7 +697,7 @@ function previewHTML(html){
 }
 
 function previewReadingTools(){return '<div class="preview-reading-tools" aria-label="預覽閱讀設定"><span>間距</span>'+[['tight','緊密'],['standard','標準'],['loose','寬鬆']].map(([v,t])=>'<button type="button" data-preview-spacing="'+v+'">'+t+'</button>').join('')+'<span class="preview-direction"><button type="button" data-preview-direction="horizontal">橫排</button><button type="button" data-preview-direction="vertical">直排</button></span></div>'}
-function setupPreviewReading(){const body=$('dialogBody').querySelector('.preview');const draw=()=>{body.dataset.spacing=previewSpacing;body.classList.toggle('vertical-preview',previewDirection==='vertical');$('dialogBody').querySelectorAll('[data-preview-spacing],[data-preview-direction]').forEach(b=>{const active=b.dataset.previewSpacing===previewSpacing||b.dataset.previewDirection===previewDirection;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});$('previewTop').textContent=previewDirection==='vertical'?'⯈':'▲';$('previewBottom').textContent=previewDirection==='vertical'?'⯇':'▼';$('previewTop').setAttribute('aria-label','回到章首');$('previewBottom').setAttribute('aria-label','跳至章末')};draw();$('dialogBody').querySelectorAll('[data-preview-spacing],[data-preview-direction]').forEach(b=>b.onclick=()=>{if(b.dataset.previewSpacing){previewSpacing=b.dataset.previewSpacing;try{localStorage.setItem('corner-studio-preview-spacing',previewSpacing)}catch{}}else{previewDirection=b.dataset.previewDirection;body.scrollLeft=0;try{localStorage.setItem('corner-studio-preview-direction',previewDirection)}catch{}}draw()})}
+function setupPreviewReading(){const body=$('dialogBody').querySelector('.preview');const draw=()=>{body.dataset.spacing=previewSpacing;body.classList.toggle('vertical-preview',previewDirection==='vertical');$('dialogBody').querySelectorAll('[data-preview-spacing],[data-preview-direction]').forEach(b=>{const active=b.dataset.previewSpacing===previewSpacing||b.dataset.previewDirection===previewDirection;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});$('previewTop').closest('.preview-jump').hidden=previewDirection==='vertical';$('previewTop').textContent='▲';$('previewBottom').textContent='▼';$('previewTop').setAttribute('aria-label','回到章首');$('previewBottom').setAttribute('aria-label','跳至章末')};draw();$('dialogBody').querySelectorAll('[data-preview-spacing],[data-preview-direction]').forEach(b=>b.onclick=()=>{if(b.dataset.previewSpacing){previewSpacing=b.dataset.previewSpacing;try{localStorage.setItem('corner-studio-preview-spacing',previewSpacing)}catch{}}else{previewDirection=b.dataset.previewDirection;body.scrollLeft=0;try{localStorage.setItem('corner-studio-preview-direction',previewDirection)}catch{}}draw()})}
 function preview(c,pub){if(!c)return;dialog('<div class="topline"><div><div class="label">'+(pub?'模擬公開版本':'草稿閱讀預覽')+'</div><h2>'+esc(c.title)+'</h2></div><button data-close>關閉</button></div>'+ (pub?'<p class="muted" style="margin-bottom:12px;font-size:13px">首次發布 '+dt(current()?.firstPublished||part()?.chapters.find(ch=>ch.published===c)?.firstPublished)+' · 正文更新 '+dt(c.modified)+'</p>':'')+chapterTagPreview(c)+previewReadingTools()+authorPreview(c,'authorStart')+'<div class="preview">'+(previewHTML(c.html)||'<span class="muted">尚無正文</span>')+'</div>'+authorPreview(c,'authorEnd')+'<div class="preview-close-bottom"><button data-close>關閉</button></div><div class="preview-jump"><button type="button" id="previewTop" aria-label="回到上方">▲</button><button type="button" id="previewBottom" aria-label="跳至文末">▼</button></div>',true);setupPreviewReading();setupPreviewJump();panguReadOnly($('dialogBody'))}
 function exportBackup(){if(!ready||locked)return;if(mode==='edit'&&dirty)save(false);downloadData(data)}
 $('backup').onclick=exportBackup;$('restore').onclick=()=>$('importFile').click();
@@ -701,6 +718,6 @@ const updateViewport=()=>{
 window.addEventListener('resize',updateViewport);window.visualViewport?.addEventListener('resize',updateViewport);window.visualViewport?.addEventListener('scroll',updateViewport);
 document.addEventListener('focusin',updateViewport);document.addEventListener('focusout',()=>setTimeout(updateViewport,100));updateViewport();$('worksHome').onclick=showWorks;
 </script>
-<script src="enhance.js?v=1692"></script>
+<script src="enhance.js?v=1693"></script>
 <script src="cloud.js?v=168"></script>
 </body></html>
