@@ -312,6 +312,15 @@ dialog.previewdialog .preview{padding-right:48px}
  body.subpage dialog.previewdialog .preview{padding-right:36px}
 }
 
+
+/* V1.6.9.6.1: 引用（純排版） */
+.editor blockquote,.preview blockquote{
+ margin: .55em 0; margin-block:.55em; margin-inline:0;
+ border-inline-start:3px solid #9CB5B6;
+ padding:0; padding-inline-start:1em;
+ text-indent:0; background:transparent;
+}
+.editor blockquote :is(div,p),.preview blockquote :is(div,p){margin:0;text-indent:0}
 </style>
 <style>
 .batchbar{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:0 0 10px;padding:8px 9px;background:var(--white);border:1px solid var(--line);border-radius:6px;font-size:12px}
@@ -411,7 +420,7 @@ dialog.previewdialog .preview-jump[hidden]{display:none!important}
 <main id="main"></main>
 </div>
 <button type="button" id="studioTop" aria-label="回到上方" title="回到上方" hidden>▲</button>
-<footer>Studio V1.6.9.6 · 私人雲端草稿 · 尚未開放公開閱讀</footer>
+<footer>Studio V1.6.9.6.1 · 私人雲端草稿 · 尚未開放公開閱讀</footer>
 <dialog id="dialog"><div id="dialogBody"></div></dialog>
 <script src="../config.js?v=141"></script>
 <script>
@@ -720,7 +729,7 @@ function openEditor(id,skip=false,checked=false){closeHex();closeNoteBox();if(mo
  editorOriginalHTML=clean(c.html,true);editorNotes=structuredClone(c.notes||[]);const probe=document.createElement('div');probe.innerHTML=editorOriginalHTML;const looseLines=[...probe.childNodes].some(n=>n.nodeType===3&&/[\r\n]/.test(n.data)||n.nodeName==='BR');$('editor').innerHTML=looseLines&&!editorOriginalHTML.includes('data-note-id')?previewHTML(editorOriginalHTML):editorOriginalHTML;refreshIndent();editorInitialHTML=clean($('editor').innerHTML,true);$('chapterTitle').oninput=()=>{if($('mobileTitle').tagName==='INPUT')$('mobileTitle').value=$('chapterTitle').value;mark()};if($('mobileTitle').tagName==='INPUT')$('mobileTitle').oninput=()=>{$('chapterTitle').value=$('mobileTitle').value;mark()};$('rating').onchange=()=>{$('mobileRating').value=$('rating').value;mark()};$('mobileRating').onchange=()=>{$('rating').value=$('mobileRating').value;mark()};setupAuthorPanel();$('editor').oninput=mark;$('editor').addEventListener('compositionstart',()=>{composing=true;clearTimeout(timer)});$('editor').addEventListener('compositionend',()=>{composing=false;mark()});
  $('editor').addEventListener('paste',e=>{e.preventDefault();let h=e.clipboardData.getData('text/html'),t=e.clipboardData.getData('text/plain');if(h)document.execCommand('insertHTML',false,clean(h));else document.execCommand('insertText',false,t);mark()});
  $('main').querySelectorAll('[data-cmd]').forEach(b=>{b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{const ed=$('editor');ed.focus();if(selection&&ed.contains(selection.commonAncestorContainer)){const s=window.getSelection();s.removeAllRanges();s.addRange(selection)}document.execCommand(b.dataset.cmd,false,null);mark();updateToolbar()}});
- setupBodyColors();
+ setupBodyColors();setupBodyQuote();
  $('focusMode').onclick=()=>{let f=document.body.classList.toggle('focus');$('focusMode').textContent=f?'離開專注模式':'專注模式'};
  $('backList').onclick=()=>exitEditor();$('mobileBack').onclick=()=>exitEditor();$('editorWorkHome').onclick=()=>exitEditor(true);$('editorWork').onclick=$('backList').onclick;$('editorPart').onclick=()=>{expanded.set(partId,true);exitEditor()};$('previewDraft').onclick=()=>{save(false);preview(current(),false)};$('saveDraft').onclick=manualSave;$('mobileSave').onclick=manualSave;
  $('fontMinus').onclick=()=>resizeFont(-1);$('fontPlus').onclick=()=>resizeFont(1);setupEditorExtras();
@@ -742,7 +751,7 @@ function requestExit(next,external=false){
 }
 let exitBusy=false,allowUnload=false;
 document.addEventListener('click',e=>{const a=e.target.closest('header a[href]');if(a&&mode==='edit'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&e.button===0){e.preventDefault();requestExit(()=>location.assign(a.href),true)}});
-function updateToolbar(){document.querySelectorAll('[data-cmd]').forEach(b=>{if(['bold','italic','underline','strikeThrough','insertUnorderedList','justifyLeft','justifyCenter','justifyRight'].includes(b.dataset.cmd))b.setAttribute('aria-pressed',String(document.queryCommandState(b.dataset.cmd)))})}
+function updateToolbar(){const qb=$('bodyQuote');if(qb)qb.setAttribute('aria-pressed',String(quoteActive($('editor'),selection)));document.querySelectorAll('[data-cmd]').forEach(b=>{if(['bold','italic','underline','strikeThrough','insertUnorderedList','justifyLeft','justifyCenter','justifyRight'].includes(b.dataset.cmd))b.setAttribute('aria-pressed',String(document.queryCommandState(b.dataset.cmd)))})}
 document.addEventListener('selectionchange',()=>{let s=window.getSelection(),ed=$('editor');if(ed&&s.rangeCount&&ed.contains(s.anchorNode)&&ed.contains(s.focusNode)){selection=s.getRangeAt(0).cloneRange();updateToolbar()}});
 
 function previewHTML(html){
@@ -776,6 +785,6 @@ const updateViewport=()=>{
 window.addEventListener('resize',updateViewport);window.visualViewport?.addEventListener('resize',updateViewport);window.visualViewport?.addEventListener('scroll',updateViewport);
 document.addEventListener('focusin',updateViewport);document.addEventListener('focusout',()=>setTimeout(updateViewport,100));updateViewport();$('worksHome').onclick=showWorks;
 </script>
-<script src="enhance.js?v=1695"></script>
+<script src="enhance.js?v=16961"></script>
 <script src="cloud.js?v=168"></script>
 </body></html>

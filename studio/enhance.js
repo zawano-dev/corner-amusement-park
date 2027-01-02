@@ -25,7 +25,7 @@ function toolIcon(key){return '<svg class="tool-icon" viewBox="0 0 24 24" fill="
 const formatTools=[['undo','復原','↶'],['redo','重做','↷'],['bold','粗體','<b>B</b>'],['italic','斜體','<i>I</i>'],['underline','底線','<u>U</u>'],['strikeThrough','刪除線','<s>S</s>'],['justifyLeft','靠左'],['justifyCenter','置中'],['justifyRight','靠右'],['insertUnorderedList','項目符號'],['removeFormat','清除格式']];
 function formatButtons(attr,items=formatTools){return items.map(([a,label,b])=>'<button type="button" '+attr+'="'+a+'" title="'+label+'" aria-label="'+label+'">'+(b||toolIcon(a))+'</button>').join('')}
 function toolButton(id,label,markup){return '<button type="button" id="'+id+'" title="'+label+'" aria-label="'+label+'">'+markup+'</button>'}
-function bodyToolbar(){return '<div class="toolbar" role="toolbar" aria-label="文字格式">'+formatButtons('data-cmd',formatTools.filter(x=>x[0]!=='strikeThrough'))+toolButton('bodyColor','字色',toolIcon('foreColor'))+toolButton('bodyHighlight','文字底色',toolIcon('hiliteColor'))+toolButton('fontMinus','縮小編輯字級','A−')+toolButton('fontPlus','放大編輯字級','A+')+toolButton('insertSeparator','插入分隔線','＊')+toolButton('insertEnd','插入 End','End')+toolButton('addNote','新增註解','註解')+toolButton('toggleNotes','顯示／隱藏註解標記','標記')+'</div>'}
+function bodyToolbar(){return '<div class="toolbar" role="toolbar" aria-label="文字格式">'+formatButtons('data-cmd',formatTools.filter(x=>x[0]!=='strikeThrough'))+'<button type="button" id="bodyQuote" title="引用" aria-label="引用" aria-pressed="false">引用</button>'+ toolButton('bodyColor','字色',toolIcon('foreColor'))+toolButton('bodyHighlight','文字底色',toolIcon('hiliteColor'))+toolButton('fontMinus','縮小編輯字級','A−')+toolButton('fontPlus','放大編輯字級','A+')+toolButton('insertSeparator','插入分隔線','＊')+toolButton('insertEnd','插入 End','End')+toolButton('addNote','新增註解','註解')+toolButton('toggleNotes','顯示／隱藏註解標記','標記')+'</div>'}
 let hexPopup=null,hexOutside=null,hexPosition=null;
 function closeHex(){hexPopup?.remove();hexPopup=null;if(hexOutside)document.removeEventListener('pointerdown',hexOutside,true);hexOutside=null;if(hexPosition){window.visualViewport?.removeEventListener('resize',hexPosition);window.visualViewport?.removeEventListener('scroll',hexPosition);window.removeEventListener('resize',hexPosition);hexPosition=null}}
 function openHex(button,label,value,apply){
@@ -39,6 +39,25 @@ function openHex(button,label,value,apply){
  hexOutside=e=>{if(!box.contains(e.target)&&e.target!==button&&!button.contains(e.target))closeHex()};document.addEventListener('pointerdown',hexOutside,true);
  // Keep the editor's selection while the user opens the colour control.
  input.focus();input.select();
+}
+function quoteActive(ed,r){
+ if(!ed||!r||!ed.contains(r.commonAncestorContainer))return false;
+ const quote=n=>(n.nodeType===1?n:n.parentElement)?.closest('blockquote');
+ const a=quote(r.startContainer),b=quote(r.endContainer);
+ return !!(a&&b&&ed.contains(a)&&ed.contains(b));
+}
+function setupBodyQuote(){
+ const ed=$('editor'),b=$('bodyQuote');
+ b.onpointerdown=e=>e.preventDefault();
+ b.onclick=()=>{
+  const saved=selection?.cloneRange();ed.focus();
+  if(saved&&ed.contains(saved.commonAncestorContainer)){const sel=getSelection();sel.removeAllRanges();sel.addRange(saved)}
+  const sel=getSelection(),r=sel.rangeCount?sel.getRangeAt(0):null;
+  if(!r||!ed.contains(r.commonAncestorContainer))return;
+  document.execCommand('formatBlock',false,quoteActive(ed,r)?'div':'blockquote');
+  if(sel.rangeCount&&ed.contains(sel.getRangeAt(0).commonAncestorContainer))selection=sel.getRangeAt(0).cloneRange();
+  mark();updateToolbar();
+ };
 }
 function setupBodyColors(){const ed=$('editor');for(const [id,label,cmd,initial] of [['bodyColor','字色','foreColor','#255359'],['bodyHighlight','文字底色','hiliteColor','#E2EAE9']]){const b=$(id);b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{const saved=selection?.cloneRange();openHex(b,label,b.dataset.color||initial,v=>{if(!ed.isConnected)return;ed.focus();if(saved&&ed.contains(saved.commonAncestorContainer)){getSelection().removeAllRanges();getSelection().addRange(saved)}document.execCommand(cmd,false,v);b.dataset.color=v;mark();updateToolbar()})}}}
 function syncStudioTop(){const b=$('studioTop');if(b)b.hidden=window.scrollY<160||mode==='edit'||$('dialog').open||!ready||locked}
