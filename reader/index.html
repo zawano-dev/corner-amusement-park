@@ -152,15 +152,29 @@ body>header.park-header1492{display:flex;flex-wrap:wrap;justify-content:space-be
  .navparttitle{display:block;border:0;background:transparent;text-align:left;min-height:0;cursor:default}
  .worklayout #intro.clip{max-height:calc(12 * 1.7em + 24px)}
 }
+
+/* V1.5.7.1 */
+#workTagFilters{align-items:flex-start}
+#workTagToggle{white-space:nowrap}
+#workTagToggle:disabled{opacity:.6;cursor:default}
+.readfoot .back-work{text-decoration:underline;color:inherit}
+.mobile-chapter-label{display:none}
+@media(max-width:700px){
+ .chapter-nav .navpart,.chapter-nav .navpartchapters,.chapter-nav .navpart.unsectioned .navpartchapters{display:contents}
+ .chapter-nav .navparttitle,.chapter-nav .navempty,.desktop-chapter-label{display:none!important}
+ .mobile-chapter-label{display:inline}
+ .chapter-nav .navpartchapters a{flex:none;white-space:nowrap;max-width:none;overflow-wrap:normal}
+ .chapter-nav::-webkit-scrollbar{height:6px}
+}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700&amp;family=Noto+Serif+TC:wght@400;600;700&amp;display=swap">
 </head>
 <body>
 <header class="park-header1492"><a class="park-brand1492" href="../"><svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="24" cy="20" r="16"/><circle cx="24" cy="20" r="3"/><path d="M24 4v32M8 20h32M13 9l22 22M35 9 13 31M24 23 13 44h22L24 23M9 44h30"/><g fill="#255359"><rect x="21" y="1" width="6" height="6" rx="1"/><rect x="5" y="17" width="6" height="6" rx="1"/><rect x="37" y="17" width="6" height="6" rx="1"/><rect x="21" y="33" width="6" height="6" rx="1"/><rect x="10" y="6" width="6" height="6" rx="1"/><rect x="32" y="6" width="6" height="6" rx="1"/><rect x="10" y="28" width="6" height="6" rx="1"/><rect x="32" y="28" width="6" height="6" rx="1"/></g></svg><span class="park-brand-text">轉角遊樂園<small>Corner Amusement Park</small></span></a><nav class="park-nav1492" aria-label="遊樂園導覽"><a href="../character/">角色圖鑑</a><span class="park-nav-dot" aria-hidden="true">．</span><a href="../reader/" aria-current="page">故事劇場</a><span class="park-nav-dot" aria-hidden="true" hidden id="studioDot">．</span><a href="../studio/" hidden id="studioLink">創作工坊</a><span class="park-nav-dot" aria-hidden="true">．</span><a href="../profile/">園長室</a></nav></header>
 <main id="app" aria-live="polite"><div class="panel gate"><h2>正在確認登入狀態</h2><p>私人閱讀網站</p></div></main>
-<footer>轉角遊樂園 · V1.5.7 私人閱讀</footer>
+<footer>轉角遊樂園 · V1.5.7.1 私人閱讀</footer>
 <div id="warning" class="warning" hidden role="dialog" aria-modal="true" aria-labelledby="warningtitle"><div class="warningcard"><div class="warnstripe" aria-hidden="true"></div><div class="warninginner"><h2 id="warningtitle">未滿十八歲不得搭乘本瀏覽設施。</h2><p>本章節包含限制級內容。</p><div class="row" style="justify-content:center"><button id="leave">放棄搭乘</button><button class="primary" id="enter">已滿十八歲，繼續閱讀</button></div></div><div class="warnstripe" aria-hidden="true"></div></div></div>
 <script src="../config.js?v=141"></script>
-<script type="module" src="./reader.js?v=157"></script>
+<script type="module" src="./reader.js?v=1571"></script>
 </body>
 </html>
